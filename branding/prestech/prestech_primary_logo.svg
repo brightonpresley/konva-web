@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="prestechGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D87E"/>
+      <stop offset="52%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9E761F"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="#000000"/>
+  <g transform="translate(245, 34)">
+    <polygon points="75,6 138,42.5 138,115.5 75,152 12,115.5 12,42.5" fill="#09090B" stroke="url(#prestechGold)" stroke-width="4"/>
+    <polygon points="75,16 128,46.5 128,111.5 75,142 22,111.5 22,46.5" fill="url(#prestechGold)" opacity="0.22"/>
+    <polygon points="26,50 71,24 71,72 26,98" fill="#141418" stroke="#D4AF37" stroke-width="2"/>
+    <polygon points="79,24 124,50 124,108 79,134" fill="#0D0D10" stroke="#F6D87E" stroke-width="2"/>
+    <path d="M56,42 H92 C106,42 114,50 114,62.5 C114,75 106,83 92,83 H68 V122 H56 Z M68,53 V72 H90 C97,72 101,68 101,62.5 C101,57 97,53 90,53 Z" fill="#FFFFFF"/>
+    <circle cx="91" cy="62.5" r="4.5" fill="#D4AF37"/>
+    <path d="M56,96 L36,96 L28,108 M96,83 L116,98" stroke="#F6D87E" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="36" cy="96" r="3.5" fill="#FFFFFF"/>
+    <circle cx="116" cy="98" r="3.5" fill="#FFFFFF"/>
+  </g>
+  <text x="320" y="258" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="48" letter-spacing="8">PRESTECH</text>
+  <text x="320" y="294" text-anchor="middle" fill="url(#prestechGold)" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="18" letter-spacing="11">INNOVATION</text>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "Konva",
+  "description": "KONVA by Prestech: dark-first futuristic social networking, encrypted messaging, community feed, 18+ creator Plug studio, and moderation suite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

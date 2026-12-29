@@ -1,0 +1,53 @@
+# KONVA — API & External Services Register
+
+This register audits every external service, Android platform API, and declared backend contract across the workspace. Integrations are strictly grouped by verified implementation state. **No actual secrets or credentials are exposed.**
+
+---
+
+## 1. APIs Already Connected (Active Local / Platform APIs)
+
+| Service / API | Purpose | Status | Relevant Code Files | Config Location | Credentials | Official Docs | Free / Paid | Security Considerations |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Google `libphonenumber` (`8.13.52`)** | E.164 phone parsing, country dial lookup (`240+` regions), validation | Connected (Local library) | `ui/components/KonvaCountryData.kt`, `ui/login/LoginIdentifierResolver.kt` | `gradle/libs.versions.toml`, `app/build.gradle.kts` | None | `github.com/google/libphonenumber` | Free (Apache 2.0) | Offline deterministic parsing; safe on client |
+| **Android Photo Picker & Document Picker** | Zero-permission photo/video/PDF/audio selection | Connected (OS API) | `ui/components/KonvaMediaControls.kt`, `KonvaCards.kt`, `MessagingScreen.kt`, `ProfileSettingsScreens.kt` | Runtime `ActivityResultContracts` | None | `developer.android.com/training/data-storage/shared/photopicker` | Free (Android OS) | Google Play Policy compliant (avoids broad storage permissions) |
+| **Android Camera Intent + `FileProvider`** | Capture photos into `cache/camera/` | Connected (OS API) | `ui/components/KonvaMediaControls.kt`, `res/xml/file_paths.xml` | `AndroidManifest.xml` (`CAMERA`, `${applicationId}.fileprovider`) | None | `developer.android.com/reference/androidx/core/content/FileProvider` | Free (Android OS) | URI grants scoped cleanly to temporary camera captures |
+| **Android `MediaRecorder` & `MediaPlayer`** | Record `.m4a` AAC voice notes & playback at `1x/1.5x/2x` | Connected (OS API) | `data/media/VoiceNoteManager.kt`, `ui/components/KonvaMediaControls.kt` | `AndroidManifest.xml` (`RECORD_AUDIO`), `res/xml/file_paths.xml` | None | `developer.android.com/media/platform/mediarecorder` | Free (Android OS) | Audio files saved unencrypted in `filesDir/voice_notes/` |
+| **Android Keystore (`AES/GCM/NoPadding`) & PBKDF2** | Encrypt & verify per-thread Chat Lock PINs | Connected (OS API) | `data/security/ChatLockKeystoreManager.kt` | Android Keystore (`konva_chat_lock_aes_key`) | None | `developer.android.com/privacy-and-security/keystore` | Free (Android OS) | Falls back to `"PLAIN:"` prefix if Keystore fails; not biometric-bound |
+| **Android SMS Retriever Broadcast Receiver** | Listen for 6-digit OTP SMS (`com.google.android.gms.auth.api.phone.SMS_RETRIEVED`) | Connected (Client listener only) | `ui/screens/RegistrationScreen.kt` | Dynamic `ContextCompat.registerReceiver` (`RECEIVER_NOT_EXPORTED`) | App signature hash required on backend SMS | `developers.google.com/identity/sms-retriever/overview` | Free (Google Play Services) | Currently no Play Services `SmsRetrieverClient.startSmsRetriever()` call or backend SMS sender |
+| **Room SQLite (`2.7.0`)** | Local persistence (`konva_hybrid.db`) | Connected (Partial sync) | `data/local/KonvaRoomDatabase.kt`, `KonvaRoomEntities.kt`, `data/sync/KonvaHybridSyncRepository.kt` | `app/build.gradle.kts` (`ksp`) | None | `developer.android.com/training/data-storage/room` | Free (Jetpack) | Unencrypted SQLite; exposed by `allowBackup="true"` |
+| **Coil (`2.7.0`)** | Local URI / image rendering (`AsyncImage`) | Connected (Local URIs) | `ui/components/KonvaCards.kt`, `ui/screens/StoriesComponents.kt` | `app/build.gradle.kts` | None | `coil-kt.github.io/coil/` | Free (Apache 2.0) | Ready for HTTPS URLs once backend storage exists |
+
+---
+
+## 2. APIs Partially Configured (Dependencies, Contracts, or Passthroughs Present)
+
+| Service / API | Purpose | Status | Relevant Files | Config Location | Credentials | Docs | Free / Paid | Security Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Google Services & Secrets Gradle Plugins** | Build-time `.env` injection & `google-services.json` processing | Partially Configured | `build.gradle.kts`, `app/build.gradle.kts`, `.env.example`, `gradle.properties` | `missingGoogleServicesStrategy = WARN`, `googleServices.missing.passthrough=true` | `app/google-services.json` missing | `developers.google.com/android/guides/google-services-plugin` | Free | Never commit `.env` or server secrets into client `BuildConfig` |
+| **KONVA REST API (`https://api.konva.app`)** | Auth, feed, 18+ assurance, payments, outbox flush | Contracts Only (Zero HTTP calls) | `data/KonvaBackendContracts.kt`, `.env.example` | `KONVA_API_BASE_URL` | Bearer Auth / App Check | Internal (`API_CONFIGURATION_GUIDE.md`) | Self-hosted / Cloud | `OkHttp 4.10.0` is active in Gradle, `Retrofit`/`Moshi` commented out; `Default` gateway is an in-memory stub |
+| **Age Assurance Provider (`AgeAssuranceProvider`)** | Server-backed `18+` Plug verification | Interface Only | `data/KonvaBackendContracts.kt`, `.env.example` (`ENABLE_AGE_ASSURANCE_WEBHOOK`) | `API_CONFIGURATION_GUIDE.md` | `AGE_ASSURANCE_PROVIDER`, `AGE_ASSURANCE_API_KEY` | Vendor-dependent (e.g., Yoti / Veriff / Persona) | Paid (per verification) | Currently self-declared DOB input on device (`KonvaMessagingMonetizationActions.kt`) |
+| **AndroidX DataStore Preferences (`1.1.7`)** | Modern async key-value preferences | Declared in Gradle, Unused | `app/build.gradle.kts`, `gradle/libs.versions.toml` | `build.gradle.kts` | None | `developer.android.com/topic/libraries/architecture/datastore` | Free | App uses `SharedPreferences` instead |
+
+---
+
+## 3. APIs Requiring Credentials & Provisioning (Commented Out or Referenced)
+
+| Service / API | Purpose | Status | Relevant Files | Config Location | Required Credentials | Official Docs | Free / Paid | Security Considerations |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Firebase Authentication** | Real user sessions, Email/Phone OTP, Token verification | Deps commented out; schemas ready | `app/build.gradle.kts`, `firebase-blueprint.json`, `firestore.rules` | `app/google-services.json` (missing) | Firebase Project + `google-services.json` | `firebase.google.com/docs/auth` | Free tier / Blaze for SMS | Required to enforce `firestore.rules` `isSignedIn()` |
+| **Cloud Firestore** | Multi-user social, chat, financial ledger, reports DB | Schema + rules written; zero SDK calls | `firebase-blueprint.json`, `firestore.rules`, `app/build.gradle.kts` | `app/google-services.json` | Firebase Project + Rules deployment | `firebase.google.com/docs/firestore` | Free Spark / Paid Blaze | Rules enforce server-only ledger & admin writes (`favorites`/`blocks` bugs need fix first) |
+| **Google Credential Manager / Google Sign-In** | One-Tap / Google ID Sign-In | UI button triggers snackbar; deps commented out | `SplashAndLandingScreens.kt`, `LoginScreen.kt`, `app/build.gradle.kts` | `app/google-services.json` + OAuth Web Client ID | Google OAuth Web Client ID + SHA-1/SHA-256 fingerprints | `developer.android.com/identity/sign-in/credential-manager` | Free | Do not store OAuth client secrets in APK |
+| **Firebase App Check** | Attest Android app integrity before API/Firestore access | Deps commented out | `app/build.gradle.kts`, `gradle/libs.versions.toml` | Firebase Console + Play Integrity | Play Integrity / reCAPTCHA / Debug token | `firebase.google.com/docs/app-check` | Free | Prevents API/payment abuse from spoofed clients |
+| **Supabase Storage** | Signed media uploads (`media_uploads`, `voice_notes`, `creator_drops`) | `.env.example` placeholders + guide only | `.env.example`, `API_CONFIGURATION_GUIDE.md` | Server-signed upload endpoints | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | `supabase.com/docs/guides/storage` | Free tier / Paid Pro | Never ship `SUPABASE_SERVICE_ROLE_KEY` in Android `.env` |
+| **AI Moderation / Gemini (`GEMINI_API_KEY`)** | Automated post/media safety moderation (`ModerationStatus`) | `.env.example` + `metadata.json` capability only; zero AI code | `.env.example`, `metadata.json`, `app/build.gradle.kts` (`firebase-ai` commented) | AI Studio Secrets / Firebase AI Logic | Firebase AI Logic or Server API Key | `firebase.google.com/docs/ai-logic` | Free tier / Pay-as-you-go | Currently `ModerationStatus` uses simple client-side keyword matching in `KonvaSocialActions.kt` |
+
+---
+
+## 4. APIs Not Yet Implemented (Absent from Workspace & Gradle)
+
+| Service / API | Purpose | Status | References Found | Required Dependencies / Credentials | Official Docs | Free / Paid | Security Considerations |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Firebase Cloud Messaging (FCM)** | Push notifications for chat, 11h expiry warnings, creator drops | Not Implemented (Not even in `libs.versions.toml`) | `API_CONFIGURATION_GUIDE.md` (`FCM_SERVER_KEY`) | `firebase-messaging` SDK + `POST_NOTIFICATIONS` permission + server key | `firebase.google.com/docs/cloud-messaging` | Free | Must validate notification deep-link intents & chat-lock privacy (hide preview on locked threads) |
+| **Zambian Payment Gateways (MTN MoMo, Airtel Money, Zamtel Kwacha, Bank, Card)** | Real ZMW checkout, webhook verification, creator payouts | Not Implemented (UI + local ngwee math only) | `data/finance/KonvaCommissionCalculator.kt`, `API_CONFIGURATION_GUIDE.md` | Merchant API keys, webhook signing secrets, settlement accounts | Respective provider developer portals (e.g., `momodeveloper.mtn.com`) | Paid (Transaction fees `1.0%–2.9%` modeled) | Client currently hardcodes `backendConfirmed = true` in `MainActivity.kt` — must move verification 100% server-side |
+| **WebRTC Signaling & TURN/STUN** | Live video broadcasting & peer-to-peer chat video calls | Not Implemented (Synthetic `konva-rtc-*` IDs & dialog only) | `LiveDiscoveryScreen.kt`, `MessagingDialogs.kt`, `API_CONFIGURATION_GUIDE.md` | WebRTC Android SDK + `WEBRTC_SIGNALING_URL` + TURN credentials | `webrtc.org` | Open source + Paid TURN bandwidth | Requires authenticated room tokens so unauthorized users cannot join private/paid rooms |
+| **Isolated Admin Web Portal (`admin.konva.app`) & NestJS Backend (`backend/`)** | External moderation, ban management, payout approvals, API orchestration | Absent from workspace (Referenced in `KonvaBackendContracts.kt`, `README.md`) | `KonvaBackendContracts.kt`, `API_CONFIGURATION_GUIDE.md`, `firestore.rules` | Separate repositories/deployments (`NestJS`, Web framework, Firebase Admin SDK) | `nestjs.com` | Infrastructure hosting cost | Android APK intentionally strips admin UI; enforce zero-trust custom claims server-side |

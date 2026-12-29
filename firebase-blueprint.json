@@ -1,0 +1,491 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Authenticated KONVA member account document storing private contact details and account settings. Clients must submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneE164": { "type": "string" },
+        "countryIso": { "type": "string" },
+        "authMethod": { "type": "string" },
+        "dobFormatted": { "type": "string" },
+        "ageVerified18Plus": { "type": "boolean" },
+        "profileMode": { "type": "string", "enum": ["OPEN", "PRIVATE", "SUBSCRIBER_CONTENT"] },
+        "profileThemeId": { "type": "string" },
+        "bio": { "type": "string" },
+        "location": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "avatarUri": { "type": "string" },
+        "coverPhotoUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "countryIso", "authMethod", "ageVerified18Plus", "profileMode", "profileThemeId", "createdAt", "updatedAt"]
+    },
+    "PublicCreatorProfile": {
+      "title": "PublicCreatorProfile",
+      "description": "Publicly discoverable non-PII KONVA member and Plug creator directory profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "handle": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "location": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "avatarUri": { "type": "string" },
+        "coverPhotoUri": { "type": "string" },
+        "profileMode": { "type": "string", "enum": ["OPEN", "PRIVATE", "SUBSCRIBER_CONTENT"] },
+        "creatorAccount": { "type": "boolean" },
+        "creatorTitle": { "type": "string" },
+        "creatorCategory": { "type": "string" },
+        "followerCount": { "type": "integer" },
+        "publicListing": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "handle", "displayName", "profileMode", "creatorAccount", "followerCount", "publicListing", "createdAt", "updatedAt"]
+    },
+    "AgeAssuranceRecord": {
+      "title": "AgeAssuranceRecord",
+      "description": "Plug 18+ DOB Day/Month/Year attestation without National ID or passport document storage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "birthYear": { "type": "integer" },
+        "birthMonth": { "type": "integer" },
+        "birthDay": { "type": "integer" },
+        "calculatedAgeYears": { "type": "integer" },
+        "confirmed18PlusCheckbox": { "type": "boolean" },
+        "performerConsentAttested": { "type": "boolean" },
+        "legalEligibilityAttested": { "type": "boolean" },
+        "privacyAssuranceMethod": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "birthYear", "birthMonth", "birthDay", "calculatedAgeYears", "confirmed18PlusCheckbox", "performerConsentAttested", "legalEligibilityAttested", "privacyAssuranceMethod", "createdAt", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Community feed post supporting public or anonymous posting with moderation status.",
+      "type": "object",
+      "properties": {
+        "authorUserId": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorDisplayName": { "type": "string" },
+        "authorAvatarUri": { "type": "string" },
+        "anonymous": { "type": "boolean" },
+        "anonymousAlias": { "type": "string" },
+        "content": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "taggedHandles": { "type": "array" },
+        "locationLabel": { "type": "string" },
+        "musicTrackLabel": { "type": "string" },
+        "feelingLabel": { "type": "string" },
+        "mediaLabel": { "type": "string" },
+        "mediaUris": { "type": "array" },
+        "mediaType": { "type": "string", "enum": ["NONE", "IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "VOICE_NOTE"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "FOLLOWERS", "ONLY_ME", "SUBSCRIBERS_K30"] },
+        "commentPermission": { "type": "string", "enum": ["EVERYONE", "FOLLOWERS", "DISABLED"] },
+        "postKind": { "type": "string", "enum": ["STANDARD", "REEL", "PLUG_DROP", "SHARED"] },
+        "creatorAuthor": { "type": "boolean" },
+        "sharedFromPostId": { "type": "string" },
+        "sharedFromHandle": { "type": "string" },
+        "sharedFromExcerpt": { "type": "string" },
+        "moderationStatus": { "type": "string", "enum": ["VERIFIED", "FLAGGED", "REMOVED"] },
+        "pulseCount": { "type": "integer" },
+        "edited": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUserId", "authorHandle", "authorDisplayName", "anonymous", "anonymousAlias", "content", "hashtags", "mediaUris", "mediaType", "visibility", "moderationStatus", "pulseCount", "edited", "createdAt", "updatedAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment nested under a community post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorUserId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "anonymous": { "type": "boolean" },
+        "anonymousAlias": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorUserId", "authorName", "anonymous", "anonymousAlias", "body", "createdAt"]
+    },
+    "KonvaStory": {
+      "title": "KonvaStory",
+      "description": "24-hour ephemeral story with privacy scope.",
+      "type": "object",
+      "properties": {
+        "authorUserId": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorDisplayName": { "type": "string" },
+        "authorAvatarUri": { "type": "string" },
+        "creatorStory": { "type": "boolean" },
+        "mediaUri": { "type": "string" },
+        "mediaLabel": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["NONE", "IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "VOICE_NOTE"] },
+        "caption": { "type": "string" },
+        "stickerText": { "type": "string" },
+        "privacy": { "type": "string", "enum": ["PUBLIC", "FOLLOWERS", "FAVORITES", "PRIVATE"] },
+        "expiresAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUserId", "authorHandle", "authorDisplayName", "creatorStory", "mediaType", "caption", "stickerText", "privacy", "expiresAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Directed follow relationship enforcing mutual-follow messaging rules.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string" },
+        "targetHandle": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "targetHandle", "targetUserId", "createdAt"]
+    },
+    "FavoriteCreator": {
+      "title": "FavoriteCreator",
+      "description": "Creator favorite and notification subscription owned by userId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "creatorUserId": { "type": "string" },
+        "creatorHandle": { "type": "string" },
+        "creatorTitle": { "type": "string" },
+        "category": { "type": "string" },
+        "notifyNewPosts": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "creatorUserId", "creatorHandle", "creatorTitle", "category", "notifyNewPosts", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "12-hour retention private conversation between two participants.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "peerHandle": { "type": "string" },
+        "creatorThread": { "type": "boolean" },
+        "creatorPaidUnlocked": { "type": "boolean" },
+        "anonymousThread": { "type": "boolean" },
+        "wallpaperPreset": { "type": "string" },
+        "lastActivityEpochMs": { "type": "integer" },
+        "clearedByRetention": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "peerHandle", "creatorThread", "creatorPaidUnlocked", "anonymousThread", "wallpaperPreset", "lastActivityEpochMs", "clearedByRetention", "createdAt", "updatedAt"]
+    },
+    "ChatMessageDoc": {
+      "title": "ChatMessageDoc",
+      "description": "Encrypted/retention-tracked message inside a chat thread.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "senderUserId": { "type": "string" },
+        "senderHandle": { "type": "string" },
+        "anonymous": { "type": "boolean" },
+        "text": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["NONE", "IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "VOICE_NOTE"] },
+        "attachmentLabel": { "type": "string" },
+        "attachmentUri": { "type": "string" },
+        "voiceNote": { "type": "boolean" },
+        "voiceDurationSec": { "type": "integer" },
+        "deliveryStatus": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "participantUids", "senderUserId", "senderHandle", "anonymous", "text", "mediaType", "voiceNote", "voiceDurationSec", "deliveryStatus", "createdAt"]
+    },
+    "CreatorSubscriptionDoc": {
+      "title": "CreatorSubscriptionDoc",
+      "description": "Server-verified K30/month creator subscription record.",
+      "type": "object",
+      "properties": {
+        "subscriberUid": { "type": "string" },
+        "creatorUserId": { "type": "string" },
+        "creatorHandle": { "type": "string" },
+        "monthlyPriceNgwee": { "type": "integer" },
+        "status": { "type": "string" },
+        "expiresAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriberUid", "creatorUserId", "creatorHandle", "monthlyPriceNgwee", "status", "expiresAtEpochMs", "createdAt"]
+    },
+    "FinancialLedgerDoc": {
+      "title": "FinancialLedgerDoc",
+      "description": "Immutable backend ngwee-precision commission ledger (10% KONVA / 90% creator).",
+      "type": "object",
+      "properties": {
+        "payerUid": { "type": "string" },
+        "creatorUserId": { "type": "string" },
+        "category": { "type": "string" },
+        "grossNgwee": { "type": "integer" },
+        "commissionNgwee": { "type": "integer" },
+        "creatorNetNgwee": { "type": "integer" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["payerUid", "creatorUserId", "category", "grossNgwee", "commissionNgwee", "creatorNetNgwee", "status", "createdAt"]
+    },
+    "CreatorPayoutDoc": {
+      "title": "CreatorPayoutDoc",
+      "description": "Creator payout settlement record.",
+      "type": "object",
+      "properties": {
+        "creatorUserId": { "type": "string" },
+        "rail": { "type": "string" },
+        "amountNgwee": { "type": "integer" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorUserId", "rail", "amountNgwee", "status", "createdAt"]
+    },
+    "ModerationReportDoc": {
+      "title": "ModerationReportDoc",
+      "description": "Abuse report retained for moderation review.",
+      "type": "object",
+      "properties": {
+        "reporterUserId": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "postId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "wasAnonymousTarget": { "type": "boolean" },
+        "postExcerpt": { "type": "string" },
+        "reason": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUserId", "targetType", "targetId", "postId", "reportedUserId", "wasAnonymousTarget", "postExcerpt", "reason", "resolved", "createdAt"]
+    },
+    "UserBlockDoc": {
+      "title": "UserBlockDoc",
+      "description": "User block edge preventing messaging and filtering feed/comments.",
+      "type": "object",
+      "properties": {
+        "blockerUid": { "type": "string" },
+        "blockedUserId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerUid", "blockedUserId", "createdAt"]
+    },
+    "HidieGuestSessionDoc": {
+      "title": "HidieGuestSessionDoc",
+      "description": "WhatsApp-only HIDIE guest session (not registered on KONVA); strictly barred from comments, inbox, conversations, and private profiles.",
+      "type": "object",
+      "properties": {
+        "guestUid": { "type": "string" },
+        "sessionRole": { "type": "string", "enum": ["HIDIE_WHATSAPP_GUEST"] },
+        "deliveryPreference": { "type": "string", "enum": ["WHATSAPP"] },
+        "verifiedWhatsappE164": { "type": "string" },
+        "whatsappVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["guestUid", "sessionRole", "deliveryPreference", "verifiedWhatsappE164", "whatsappVerified", "createdAt", "updatedAt"]
+    },
+    "HidieShareLinkDoc": {
+      "title": "HidieShareLinkDoc",
+      "description": "Shareable HIDIE prompt link owned by a registered KONVA user.",
+      "type": "object",
+      "properties": {
+        "linkId": { "type": "string" },
+        "ownerUserId": { "type": "string" },
+        "ownerHandle": { "type": "string" },
+        "title": { "type": "string" },
+        "shareUrl": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["linkId", "ownerUserId", "ownerHandle", "title", "shareUrl", "active", "createdAt", "updatedAt"]
+    },
+    "HidieMessageDoc": {
+      "title": "HidieMessageDoc",
+      "description": "HIDIE submission with moderation, approval workflow, and explicit single-message WhatsApp response tracking. Choosing WHATSAPP never sets autoSendAuthorized=true.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string" },
+        "shareLinkId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "recipientUserId": { "type": "string" },
+        "recipientHandle": { "type": "string" },
+        "senderGuestUid": { "type": "string" },
+        "senderRegisteredUserId": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["REGISTERED_USER", "HIDIE_WHATSAPP_GUEST"] },
+        "senderAlias": { "type": "string" },
+        "body": { "type": "string" },
+        "deliveryPreference": { "type": "string", "enum": ["IN_APP", "WHATSAPP"] },
+        "autoSendAuthorized": { "type": "boolean" },
+        "verifiedWhatsappE164": { "type": "string" },
+        "whatsappNumberVerified": { "type": "boolean" },
+        "trackingToken": { "type": "string" },
+        "moderationStatus": { "type": "string", "enum": ["CLEAN", "FLAGGED", "BLOCKED"] },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "FLAGGED"] },
+        "selectedResponseId": { "type": "string" },
+        "selectedResponseText": { "type": "string" },
+        "authorizedResponseForTracking": { "type": "boolean" },
+        "whatsappDeliveryStatus": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "shareLinkId", "conversationId", "recipientUserId", "recipientHandle", "senderRole", "senderAlias", "body", "deliveryPreference", "autoSendAuthorized", "whatsappNumberVerified", "trackingToken", "moderationStatus", "approvalStatus", "authorizedResponseForTracking", "createdAt", "updatedAt"]
+    },
+    "HidieTrackingDoc": {
+      "title": "HidieTrackingDoc",
+      "description": "Secure guest-scoped tracking page holding approval status and individually authorized response only.",
+      "type": "object",
+      "properties": {
+        "trackingToken": { "type": "string" },
+        "messageId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "recipientUserId": { "type": "string" },
+        "recipientHandle": { "type": "string" },
+        "guestSenderUid": { "type": "string" },
+        "deliveryPreference": { "type": "string", "enum": ["IN_APP", "WHATSAPP"] },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "FLAGGED"] },
+        "moderationStatus": { "type": "string", "enum": ["CLEAN", "FLAGGED", "BLOCKED"] },
+        "authorizedResponseId": { "type": "string" },
+        "authorizedResponseText": { "type": "string" },
+        "whatsappDeliveryStatus": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackingToken", "messageId", "conversationId", "recipientUserId", "recipientHandle", "guestSenderUid", "deliveryPreference", "approvalStatus", "moderationStatus", "createdAt", "updatedAt"]
+    },
+    "WhatsAppDeliveryAuditDoc": {
+      "title": "WhatsAppDeliveryAuditDoc",
+      "description": "Immutable explicit single-message WhatsApp delivery audit log keyed by conversationId__selectedMessageId to prevent duplicates.",
+      "type": "object",
+      "properties": {
+        "deliveryId": { "type": "string" },
+        "senderUserId": { "type": "string" },
+        "recipientUserId": { "type": "string" },
+        "recipientWhatsappE164": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "selectedMessageId": { "type": "string" },
+        "selectedMessageText": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["HIDIE_RESPONSE", "DIRECT_REPLY_SINGLE"] },
+        "targetResourceType": { "type": "string", "enum": ["HIDIE_MESSAGE", "THREAD", "POST"] },
+        "targetResourceId": { "type": "string" },
+        "explicitUserInitiated": { "type": "boolean" },
+        "confirmationPreviewed": { "type": "boolean" },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "DELIVERED", "FAILED"] },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deliveryId", "senderUserId", "recipientWhatsappE164", "conversationId", "selectedMessageId", "selectedMessageText", "sourceType", "targetResourceType", "targetResourceId", "explicitUserInitiated", "confirmationPreviewed", "deliveryStatus", "sentAt"]
+    },
+    "UserNotificationDoc": {
+      "title": "UserNotificationDoc",
+      "description": "Registered-user notifications (including HIDIE approvals & inbox alerts). Unavailable to guests.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "unread": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "detail", "unread", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Owner-private KONVA member records keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/UserNotificationDoc" },
+      "description": "Push/in-app notifications accessible only to registered KONVA account owners."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicCreatorProfile" },
+      "description": "Public non-PII creator and member directory records."
+    },
+    "/ageAssurance/{userId}": {
+      "schema": { "$ref": "#/entities/AgeAssuranceRecord" },
+      "description": "Privacy-preserving Plug 18+ DOB attestations keyed by userId."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Community feed posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments attached to a community post (registered KONVA users only)."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/KonvaStory" },
+      "description": "24-hour TTL community and creator stories."
+    },
+    "/follows/{edgeId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Follow relationships keyed by followerUid_targetUserId."
+    },
+    "/favorites/{favId}": {
+      "schema": { "$ref": "#/entities/FavoriteCreator" },
+      "description": "Creator favorites owned by userId."
+    },
+    "/threads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Private chat thread metadata for two registered KONVA participants."
+    },
+    "/threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageDoc" },
+      "description": "Messages belonging to a private chat thread."
+    },
+    "/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/CreatorSubscriptionDoc" },
+      "description": "Server-verified creator subscriptions."
+    },
+    "/financialLedger/{txRef}": {
+      "schema": { "$ref": "#/entities/FinancialLedgerDoc" },
+      "description": "Server-verified ngwee financial ledger."
+    },
+    "/creatorPayouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/CreatorPayoutDoc" },
+      "description": "Server-verified creator payouts."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReportDoc" },
+      "description": "Abuse and safety reports."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/UserBlockDoc" },
+      "description": "User block edges."
+    },
+    "/hidieGuests/{guestUid}": {
+      "schema": { "$ref": "#/entities/HidieGuestSessionDoc" },
+      "description": "WhatsApp-only HIDIE guest sessions barred from registered-only spaces."
+    },
+    "/hidieLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/HidieShareLinkDoc" },
+      "description": "Shareable HIDIE anonymous submission links."
+    },
+    "/hidieMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/HidieMessageDoc" },
+      "description": "HIDIE inbox messages, moderation/approvals, and explicit WhatsApp responses."
+    },
+    "/hidieTracking/{trackingToken}": {
+      "schema": { "$ref": "#/entities/HidieTrackingDoc" },
+      "description": "Guest-scoped secure message tracking status and individually authorized response."
+    },
+    "/whatsappDeliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/WhatsAppDeliveryAuditDoc" },
+      "description": "Immutable explicit single-message WhatsApp delivery audit records preventing duplicates."
+    }
+  }
+}

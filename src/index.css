@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/assets/fonts/space_grotesk.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/assets/fonts/inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --konva-canvas: #f5f7ff;
+  --konva-surface: #eceffc;
+  --konva-elevated: #ffffff;
+  --konva-soft: #e2e7fa;
+  --konva-ink: #0c1024;
+  --konva-ink-secondary: #3c4363;
+  --konva-ink-muted: #5a6282;
+  --konva-border: #cbd3ee;
+  --konva-divider: #dce2f5;
+  --konva-magenta: #c400b0;
+  --konva-purple: #8500ff;
+  --konva-cyan: #0086b3;
+  --konva-gold: #9e7820;
+  --konva-gold-bright: #b58b28;
+  --konva-gold-container: #faf1da;
+  --konva-success: #008a63;
+  --konva-success-bg: #d9f7ee;
+  --konva-warning: #b86e00;
+  --konva-warning-bg: #fff2d6;
+  --konva-error: #d41448;
+  --konva-error-bg: #ffe2ea;
+}
+
+.dark {
+  --konva-canvas: #050612;
+  --konva-surface: #0b1026;
+  --konva-elevated: #171b2a;
+  --konva-soft: #1e2336;
+  --konva-ink: #ffffff;
+  --konva-ink-secondary: #b5bacb;
+  --konva-ink-muted: #949ab0;
+  --konva-border: #2c324b;
+  --konva-divider: #1e2336;
+  --konva-magenta: #f000d8;
+  --konva-purple: #8500ff;
+  --konva-cyan: #00cfff;
+  --konva-gold: #c8a44d;
+  --konva-gold-bright: #e5c675;
+  --konva-gold-container: #231d10;
+  --konva-success: #00e5a3;
+  --konva-success-bg: #082e2b;
+  --konva-warning: #ffb800;
+  --konva-warning-bg: #2f230a;
+  --konva-error: #ff3b6b;
+  --konva-error-bg: #380c1c;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--konva-canvas);
+    color: var(--konva-ink);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+}
+
+.font-display {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes konvaSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes konvaSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes konvaPulseSlow {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes konvaFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-konva-spin {
+  animation: konvaSpin 3.2s linear infinite;
+}
+
+.animate-konva-spin-reverse {
+  animation: konvaSpinReverse 9s linear infinite;
+}
+
+.animate-konva-pulse {
+  animation: konvaPulseSlow 3.2s ease-in-out infinite;
+}
+
+.animate-konva-fade-up {
+  animation: konvaFadeUp 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-konva-spin,
+  .animate-konva-spin-reverse,
+  .animate-konva-pulse,
+  .animate-konva-fade-up {
+    animation: none !important;
+  }
+}
