@@ -4,7 +4,6 @@ import {
   Clock,
   Link2,
   Lock,
-  MessageCircle,
   Mic,
   Palette,
   Send,
@@ -35,6 +34,11 @@ import {
   KonvaSegmentedTabs,
   KonvaTextField,
 } from '../ui/KonvaPrimitives';
+import {
+  KonvaEmptyArt,
+  KonvaStaggerItem,
+  KonvaToggle,
+} from '../ui/KonvaMotion';
 
 const WALLPAPER_CLASS: Record<ChatWallpaperPreset, string> = {
   [ChatWallpaperPreset.DEFAULT_MIDNIGHT]: 'bg-[var(--konva-canvas)]',
@@ -83,7 +87,7 @@ export function MessagingScreen() {
   return (
     <div className="w-full max-w-6xl mx-auto px-4 py-5 pb-28 lg:pb-8 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-4 min-h-[calc(100vh-110px)]">
       {/* Thread List */}
-      <aside className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-4 flex flex-col gap-3">
+      <aside className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-4 flex flex-col gap-3">
         <h1 className="font-display font-bold text-lg text-[var(--konva-ink)]">
           Private Messaging
         </h1>
@@ -95,93 +99,93 @@ export function MessagingScreen() {
               setNewHandle('');
             }
           }}
-          className="flex flex-col gap-2"
+          className="flex flex-col gap-2.5"
         >
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-nowrap">
             <input
               value={newHandle}
               onChange={(e) => setNewHandle(e.target.value)}
               placeholder="@username"
-              className="flex-1 min-h-[42px] px-3 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-xs text-[var(--konva-ink)]"
+              className="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-xs text-[var(--konva-ink)]"
             />
             <button
               type="submit"
-              className="px-3.5 rounded-xl bg-gradient-to-r from-[#F000D8] to-[#8500FF] text-xs font-semibold text-white cursor-pointer shrink-0"
+              style={{ backgroundImage: 'var(--konva-grad-primary)' }}
+              className="konva-btn-press konva-shadow-magenta px-3.5 rounded-xl text-xs font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
             >
               Open
             </button>
           </div>
-          <label className="flex items-center gap-2 text-[11px] text-[var(--konva-ink-muted)] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={newAnon}
-              onChange={(e) => setNewAnon(e.target.checked)}
-            />
-            Start anonymous 12h thread
-          </label>
+          <KonvaToggle
+            checked={newAnon}
+            onChange={setNewAnon}
+            label="Start anonymous 12h thread"
+          />
         </form>
 
-        <div className="flex flex-col gap-1.5 mt-1 overflow-y-auto max-h-[520px]">
-          {state.threads.map((t) => {
+        <div className="flex flex-col gap-1.5 mt-1 overflow-y-auto no-scrollbar max-h-[520px]">
+          {state.threads.map((t, idx) => {
             const rem = getThreadRemainingMs(t.lastActivityEpochMs, now);
             const selected = activeThread?.id === t.id;
             return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() =>
-                  setState((s) => ({
-                    ...s,
-                    activeThreadId: t.id,
-                    threads: s.threads.map((x) => (x.id === t.id ? { ...x, unreadCount: 0 } : x)),
-                  }))
-                }
-                className={`p-3 rounded-xl border text-left flex items-center gap-3 cursor-pointer transition-colors ${
-                  selected
-                    ? 'bg-[var(--konva-elevated)] border-[var(--konva-gold)]/60'
-                    : 'bg-transparent border-transparent hover:bg-[var(--konva-soft)]'
-                }`}
-              >
-                <KonvaAvatar
-                  name={t.isAnonymousThread ? t.anonymousPeerAlias : t.peerHandle}
-                  size={40}
-                  isOnline={t.isPeerOnline && !t.isAnonymousThread}
-                  goldRing={t.isCreatorThread}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-[var(--konva-ink)] truncate">
-                      {t.isAnonymousThread ? t.anonymousPeerAlias : t.peerHandle}
+              <KonvaStaggerItem key={t.id} index={idx}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setState((s) => ({
+                      ...s,
+                      activeThreadId: t.id,
+                      threads: s.threads.map((x) => (x.id === t.id ? { ...x, unreadCount: 0 } : x)),
+                    }))
+                  }
+                  className={`konva-btn-press w-full p-3 rounded-xl text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                    selected
+                      ? 'bg-[var(--konva-elevated)] shadow-[0_6px_18px_-10px_rgba(200,164,77,0.45)]'
+                      : 'bg-transparent hover:bg-[var(--konva-soft)]'
+                  }`}
+                >
+                  <KonvaAvatar
+                    name={t.isAnonymousThread ? t.anonymousPeerAlias : t.peerHandle}
+                    size={40}
+                    isOnline={t.isPeerOnline && !t.isAnonymousThread}
+                    goldRing={t.isCreatorThread}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[var(--konva-ink)] truncate">
+                        {t.isAnonymousThread ? t.anonymousPeerAlias : t.peerHandle}
+                      </p>
+                      {t.unreadCount > 0 && (
+                        <span className="konva-code text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-[#F000D8] text-white">
+                          {t.unreadCount}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[var(--konva-ink-muted)] truncate mt-0.5">
+                      {t.isCreatorThread && !t.creatorPaidUnlocked
+                        ? 'Creator chat · K10 unlock'
+                        : t.messages[t.messages.length - 1]?.text || 'Auto-clears in 12h'}
                     </p>
-                    {t.unreadCount > 0 && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#F000D8] text-white tabular-nums">
-                        {t.unreadCount}
-                      </span>
-                    )}
+                    <p className="konva-code text-[11px] text-[var(--konva-cyan)] mt-0.5">
+                      {t.isClearedByRetention ? 'Cleared' : formatDurationHhMmSs(rem)}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-[var(--konva-ink-muted)] truncate mt-0.5">
-                    {t.isCreatorThread && !t.creatorPaidUnlocked
-                      ? 'Creator chat · K10 unlock'
-                      : t.messages[t.messages.length - 1]?.text || 'Auto-clears in 12h'}
-                  </p>
-                  <p className="text-[10px] text-[var(--konva-cyan)] tabular-nums mt-0.5">
-                    {t.isClearedByRetention ? 'Cleared' : formatDurationHhMmSs(rem)}
-                  </p>
-                </div>
-              </button>
+                </button>
+              </KonvaStaggerItem>
             );
           })}
         </div>
       </aside>
 
       {/* Active Chat */}
-      <section className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] flex flex-col overflow-hidden min-h-[520px]">
+      <section className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card flex flex-col overflow-hidden min-h-[520px]">
         {!activeThread ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <MessageCircle className="w-8 h-8 text-[var(--konva-ink-muted)] mb-2" />
-            <p className="font-display font-bold text-base text-[var(--konva-ink)]">
-              Select a conversation
-            </p>
+          <div className="flex-1 flex items-center justify-center p-6">
+            <KonvaEmptyArt
+              variant="messages"
+              title="Select a conversation"
+              description="Private threads automatically clear 12 hours after the last message for your privacy."
+            />
           </div>
         ) : (
           <>
@@ -199,9 +203,12 @@ export function MessagingScreen() {
                       ? activeThread.anonymousPeerAlias
                       : activeThread.peerHandle}
                   </p>
-                  <p className="text-[11px] text-[var(--konva-cyan)] flex items-center gap-1 tabular-nums">
-                    <Clock className="w-3 h-3" />
-                    Auto-wipe in {formatDurationHhMmSs(getThreadRemainingMs(activeThread.lastActivityEpochMs, now))}
+                  <p className="text-[11px] text-[var(--konva-cyan)] flex items-center gap-1">
+                    <Clock className="w-3 h-3 shrink-0" />
+                    <span>Auto-clears in</span>
+                    <span className="konva-code font-semibold">
+                      {formatDurationHhMmSs(getThreadRemainingMs(activeThread.lastActivityEpochMs, now))}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -275,6 +282,7 @@ export function MessagingScreen() {
                   label="Payment transaction reference"
                   value={txRef}
                   onChange={setTxRef}
+                  mono
                   placeholder="TXN-MSG-001"
                   className="w-full text-left"
                 />
@@ -291,14 +299,16 @@ export function MessagingScreen() {
             ) : (
               <>
                 {activeThread.warningNotifiedAt11h && (
-                  <div className="px-4 py-2.5 bg-[#2F230A] border-b border-[#FFB800]/30 text-xs text-[#FFB800] flex items-center justify-between gap-2">
-                    <span>1 hour before automatic 12h clear. Extend for K10 or clear now.</span>
+                  <div className="px-4 py-2.5 bg-[#2F230A] text-xs text-[#F6D87E] flex items-center justify-between gap-2">
+                    <span>
+                      Under 1 hour remaining before this thread clears automatically. Extend for K10 to keep it active.
+                    </span>
                     <button
                       type="button"
                       onClick={() => setShowExtendModal(true)}
-                      className="underline font-semibold cursor-pointer shrink-0"
+                      className="konva-btn-press underline font-semibold cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      Extend
+                      Extend 12h
                     </button>
                   </div>
                 )}
@@ -336,7 +346,7 @@ export function MessagingScreen() {
                           )}
                           <p>{m.text}</p>
                         </div>
-                        <div className="flex items-center gap-2 mt-1 text-[10px] text-[var(--konva-ink-muted)]">
+                        <div className="flex items-center gap-2 mt-1 text-[11px] text-[var(--konva-ink-muted)]">
                           <span>
                             {m.isAnonymous ? m.anonymousAlias : m.senderHandle} · {m.timestampLabel}
                           </span>
@@ -368,15 +378,12 @@ export function MessagingScreen() {
                   )}
                 </div>
 
-                <div className="p-3 border-t border-[var(--konva-divider)] flex flex-col gap-2">
-                  <label className="flex items-center gap-2 text-[11px] text-[var(--konva-ink-muted)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={sendAnon}
-                      onChange={(e) => setSendAnon(e.target.checked)}
-                    />
-                    Send anonymously
-                  </label>
+                <div className="p-3 flex flex-col gap-2.5">
+                  <KonvaToggle
+                    checked={sendAnon}
+                    onChange={setSendAnon}
+                    label="Send anonymously"
+                  />
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -489,6 +496,7 @@ export function MessagingScreen() {
             label="Payment transaction reference"
             value={txRef}
             onChange={setTxRef}
+            mono
             placeholder="TXN-EXT-001"
           />
           <KonvaPrimaryButton
@@ -557,15 +565,17 @@ export function HidieHubModal({ open, onClose }: { open: boolean; onClose: () =>
                 key={msg.id}
                 className="rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] p-4 flex flex-col gap-2.5"
               >
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-[var(--konva-ink)]">
                     {msg.senderAlias} → {msg.recipientHandle}
                   </span>
                   <span className="text-[var(--konva-cyan)] font-medium">
-                    {msg.approvalStatus} · {msg.trackingToken}
+                    {msg.approvalStatus} · <span className="konva-code">{msg.trackingToken}</span>
                   </span>
                 </div>
-                <p className="text-sm text-[var(--konva-ink-secondary)]">{msg.body}</p>
+                <blockquote className="konva-quote text-sm text-[var(--konva-ink-secondary)] leading-relaxed">
+                  {msg.body}
+                </blockquote>
                 <p className="text-[11px] text-[var(--konva-ink-muted)]">
                   Preference: {msg.deliveryPreference} · Auto-send authorized: Never
                 </p>
@@ -717,7 +727,7 @@ export function HidieHubModal({ open, onClose }: { open: boolean; onClose: () =>
                   className="p-3 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-xs"
                 >
                   <p className="font-semibold text-[var(--konva-cyan)]">
-                    {rec.trackingToken} · {rec.approvalStatus}
+                    <span className="konva-code">{rec.trackingToken}</span> · {rec.approvalStatus}
                   </p>
                   <p className="text-[var(--konva-ink-secondary)] mt-0.5">{rec.promptExcerpt}</p>
                   {rec.authorizedResponseText && (

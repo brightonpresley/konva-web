@@ -35,6 +35,13 @@ import {
   KonvaSegmentedTabs,
   KonvaTextField,
 } from '../ui/KonvaPrimitives';
+import {
+  KonvaEmptyArt,
+  KonvaHoverLiftCard,
+  KonvaStaggerItem,
+  KonvaTiltCard,
+  KonvaToggle,
+} from '../ui/KonvaMotion';
 
 export function PlugScreen() {
   const {
@@ -221,38 +228,39 @@ export function PlugScreen() {
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {liveNow.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() =>
-                    setState((s) => ({
-                      ...s,
-                      activeBroadcastId: b.id,
-                      selectedTab: DashboardTab.LIVE,
-                    }))
-                  }
-                  className="rounded-2xl overflow-hidden bg-[var(--konva-surface)] border border-[var(--konva-border)] hover:border-[var(--konva-gold)]/70 text-left transition-colors cursor-pointer"
-                >
-                  <KonvaMediaFrame
-                    src={b.coverImageUri}
-                    alt={b.title}
-                    aspectClass="aspect-[16/9]"
-                    className="rounded-none border-0 border-b border-[var(--konva-border)]"
+              {liveNow.map((b, idx) => (
+                <KonvaStaggerItem key={b.id} index={idx}>
+                  <KonvaTiltCard
+                    glowColor="rgba(255, 59, 107, 0.22)"
+                    onClick={() =>
+                      setState((s) => ({
+                        ...s,
+                        activeBroadcastId: b.id,
+                        selectedTab: DashboardTab.LIVE,
+                      }))
+                    }
+                    className="rounded-2xl overflow-hidden bg-[var(--konva-surface)] konva-shadow-card text-left cursor-pointer"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 p-3 flex flex-col justify-between">
-                      <span className="self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FF3B6B] text-white text-[11px] font-bold">
-                        <Radio className="w-3 h-3" /> LIVE
-                      </span>
-                      <div className="text-white">
-                        <p className="font-display font-bold text-base truncate">{b.title}</p>
-                        <p className="text-xs text-white/80 tabular-nums">
-                          {b.creatorHandle} · {b.category} · {b.viewerCount} watching
-                        </p>
+                    <KonvaMediaFrame
+                      src={b.coverImageUri}
+                      alt={b.title}
+                      aspectClass="aspect-[16/9]"
+                      className="rounded-none"
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#050612]/85 via-transparent to-[#050612]/30 p-3 flex flex-col justify-between">
+                        <span className="self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FF3B6B] text-white text-[11px] font-bold shadow-[0_4px_14px_rgba(255,59,107,0.45)]">
+                          <Radio className="w-3 h-3" /> LIVE
+                        </span>
+                        <div className="text-white">
+                          <p className="font-display font-bold text-base truncate">{b.title}</p>
+                          <p className="text-xs text-white/85 tabular-nums">
+                            {b.creatorHandle} · {b.category} · {b.viewerCount} watching
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </KonvaMediaFrame>
-                </button>
+                    </KonvaMediaFrame>
+                  </KonvaTiltCard>
+                </KonvaStaggerItem>
               ))}
             </div>
           </section>
@@ -263,7 +271,7 @@ export function PlugScreen() {
               Featured Creators
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredCreators.map((creator) => {
+              {filteredCreators.map((creator, idx) => {
                 const isSub = state.activeSubscriptions.some(
                   (s) => s.creatorUserId === creator.creatorUserId,
                 );
@@ -271,56 +279,55 @@ export function PlugScreen() {
                   (f) => f.creatorUserId === creator.creatorUserId,
                 );
                 return (
-                  <div
-                    key={creator.creatorUserId}
-                    className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex flex-col gap-3"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <KonvaAvatar name={creator.title} size={48} goldRing />
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-[var(--konva-ink)] flex items-center gap-1.5 truncate">
-                            {creator.title}
-                            <Verified className="w-4 h-4 text-[var(--konva-gold-bright)] shrink-0" />
-                          </p>
-                          <p className="text-xs text-[var(--konva-ink-muted)] truncate">
-                            {creator.creatorHandle} · {creator.category}
-                          </p>
+                  <KonvaStaggerItem key={creator.creatorUserId} index={idx}>
+                    <KonvaHoverLiftCard className="p-5 flex flex-col gap-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <KonvaAvatar name={creator.title} size={48} goldRing />
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[var(--konva-ink)] flex items-center gap-1.5 truncate">
+                              {creator.title}
+                              <Verified className="w-4 h-4 text-[var(--konva-gold-bright)] shrink-0" />
+                            </p>
+                            <p className="text-xs text-[var(--konva-ink-muted)] truncate">
+                              {creator.creatorHandle} · {creator.category}
+                            </p>
+                          </div>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleFavoriteCreator({
+                              creatorUserId: creator.creatorUserId,
+                              creatorHandle: creator.creatorHandle,
+                              creatorTitle: creator.title,
+                              category: creator.category,
+                            })
+                          }
+                          aria-label="Favorite creator"
+                          className={`konva-btn-press p-2 rounded-lg bg-[var(--konva-elevated)] cursor-pointer ${
+                            isFav ? 'text-[var(--konva-gold-bright)]' : 'text-[var(--konva-ink-muted)]'
+                          }`}
+                        >
+                          <Star className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          toggleFavoriteCreator({
-                            creatorUserId: creator.creatorUserId,
-                            creatorHandle: creator.creatorHandle,
-                            creatorTitle: creator.title,
-                            category: creator.category,
-                          })
-                        }
-                        aria-label="Favorite creator"
-                        className={`p-2 rounded-lg border border-[var(--konva-border)] cursor-pointer ${
-                          isFav ? 'text-[var(--konva-gold-bright)]' : 'text-[var(--konva-ink-muted)]'
-                        }`}
-                      >
-                        <Star className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
-                      </button>
-                    </div>
-                    <p className="text-xs text-[var(--konva-ink-secondary)] leading-relaxed">
-                      {creator.bio}
-                    </p>
-                    <div className="flex items-center justify-between pt-2 border-t border-[var(--konva-divider)]">
-                      <span className="text-xs text-[var(--konva-ink-muted)] tabular-nums">
-                        {creator.subscriberCount} subscribers · 10% platform fee
-                      </span>
-                      <KonvaGoldButton
-                        onClick={() => !isSub && setSubscribeTarget(creator)}
-                        disabled={isSub}
-                      >
-                        {isSub ? 'Subscribed' : `Subscribe · K${creator.monthlySubscriptionZmw}/mo`}
-                      </KonvaGoldButton>
-                    </div>
-                  </div>
+                      <blockquote className="konva-quote text-xs text-[var(--konva-ink-secondary)] leading-relaxed">
+                        {creator.bio}
+                      </blockquote>
+                      <div className="flex items-center justify-between gap-2 pt-2">
+                        <span className="text-xs text-[var(--konva-ink-muted)] tabular-nums">
+                          {creator.subscriberCount} subscribers · 10% fee
+                        </span>
+                        <KonvaGoldButton
+                          onClick={() => !isSub && setSubscribeTarget(creator)}
+                          disabled={isSub}
+                        >
+                          {isSub ? 'Subscribed' : `Subscribe · K${creator.monthlySubscriptionZmw}/mo`}
+                        </KonvaGoldButton>
+                      </div>
+                    </KonvaHoverLiftCard>
+                  </KonvaStaggerItem>
                 );
               })}
             </div>
@@ -332,48 +339,50 @@ export function PlugScreen() {
               Creator Drops
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {allDrops.map((drop) => {
+              {allDrops.map((drop, idx) => {
                 const unlocked =
                   drop.accessTier !== PlugDropAccessTier.SUBSCRIBER_K30 ||
                   state.activeSubscriptions.some((s) => s.creatorUserId === drop.creatorUserId) ||
                   drop.creatorUserId === state.currentUser?.id;
                 return (
-                  <div
-                    key={drop.id}
-                    className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] overflow-hidden flex flex-col"
-                  >
-                    <KonvaMediaFrame
-                      src={drop.mediaUri}
-                      alt={drop.mediaLabel || drop.caption}
-                      aspectClass="aspect-[4/3]"
-                      className="rounded-none border-0"
+                  <KonvaStaggerItem key={drop.id} index={idx}>
+                    <KonvaTiltCard
+                      glowColor="rgba(229, 198, 117, 0.2)"
+                      className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card overflow-hidden flex flex-col h-full"
                     >
-                      {!unlocked && (
-                        <div className="absolute inset-0 bg-black/75 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center text-white gap-1.5">
-                          <Lock className="w-6 h-6 text-[#E5C675]" />
-                          <p className="text-xs font-semibold">Subscriber-only (K30/mo)</p>
-                        </div>
-                      )}
-                    </KonvaMediaFrame>
-                    <div className="p-4 flex flex-col gap-2 flex-1">
-                      <p className="text-xs text-[var(--konva-gold-bright)] font-semibold">
-                        {drop.creatorHandle} · {drop.accessTier === PlugDropAccessTier.SUBSCRIBER_K30 ? 'K30/mo' : drop.accessTier === PlugDropAccessTier.FOLLOWER_ONLY ? 'Followers' : 'Free'}
-                      </p>
-                      <p className="text-sm text-[var(--konva-ink-secondary)] line-clamp-2 flex-1">
-                        {drop.caption}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => toggleDropLike(drop.id)}
-                        className={`self-start inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
-                          drop.hasLiked ? 'text-[#F000D8]' : 'text-[var(--konva-ink-muted)]'
-                        }`}
+                      <KonvaMediaFrame
+                        src={drop.mediaUri}
+                        alt={drop.mediaLabel || drop.caption}
+                        aspectClass="aspect-[4/3]"
+                        className="rounded-none"
                       >
-                        <Heart className={`w-4 h-4 ${drop.hasLiked ? 'fill-current' : ''}`} />
-                        <span className="tabular-nums">{drop.likeCount}</span>
-                      </button>
-                    </div>
-                  </div>
+                        {!unlocked && (
+                          <div className="absolute inset-0 bg-[#050612]/72 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center text-white gap-1.5">
+                            <Lock className="w-6 h-6 text-[#E5C675]" />
+                            <p className="text-xs font-semibold">Subscriber-only (K30/mo)</p>
+                          </div>
+                        )}
+                      </KonvaMediaFrame>
+                      <div className="p-4 flex flex-col gap-2 flex-1">
+                        <p className="text-xs text-[var(--konva-gold-bright)] font-semibold">
+                          {drop.creatorHandle} · {drop.accessTier === PlugDropAccessTier.SUBSCRIBER_K30 ? 'K30/mo' : drop.accessTier === PlugDropAccessTier.FOLLOWER_ONLY ? 'Followers' : 'Free'}
+                        </p>
+                        <p className="text-sm text-[var(--konva-ink-secondary)] line-clamp-2 flex-1 leading-relaxed">
+                          {drop.caption}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => toggleDropLike(drop.id)}
+                          className={`konva-btn-press self-start inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer rounded-lg px-2 py-1 -ml-2 hover:bg-[var(--konva-soft)] ${
+                            drop.hasLiked ? 'text-[#F000D8]' : 'text-[var(--konva-ink-muted)]'
+                          }`}
+                        >
+                          <Heart className={`w-4 h-4 ${drop.hasLiked ? 'fill-current' : ''}`} />
+                          <span className="tabular-nums">{drop.likeCount}</span>
+                        </button>
+                      </div>
+                    </KonvaTiltCard>
+                  </KonvaStaggerItem>
                 );
               })}
             </div>
@@ -428,16 +437,15 @@ export function PlugScreen() {
               { label: 'Gross Volume', value: formatKwacha(grossNgwee) },
               { label: 'KONVA Fee (10%)', value: formatKwacha(commNgwee) },
               { label: 'Creator Net (90%)', value: formatKwacha(netNgwee) },
-            ].map((kpi) => (
-              <div
-                key={kpi.label}
-                className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5"
-              >
-                <p className="text-xs text-[var(--konva-ink-muted)]">{kpi.label}</p>
-                <p className="font-display font-bold text-2xl text-[var(--konva-gold-bright)] tabular-nums mt-1">
-                  {kpi.value}
-                </p>
-              </div>
+            ].map((kpi, idx) => (
+              <KonvaStaggerItem key={kpi.label} index={idx}>
+                <KonvaHoverLiftCard className="p-5">
+                  <p className="text-xs text-[var(--konva-ink-muted)]">{kpi.label}</p>
+                  <p className="konva-code font-display font-bold text-2xl text-[var(--konva-gold-bright)] mt-1">
+                    {kpi.value}
+                  </p>
+                </KonvaHoverLiftCard>
+              </KonvaStaggerItem>
             ))}
           </div>
 
@@ -582,6 +590,7 @@ export function PlugScreen() {
             label="Payment transaction reference"
             value={subTxRef}
             onChange={setSubTxRef}
+            mono
             placeholder="TXN-SUB-001"
           />
           <KonvaGoldButton
@@ -700,15 +709,12 @@ export function LiveScreen() {
               </div>
             ))}
           </div>
-          <div className="p-3 border-t border-[var(--konva-divider)] flex flex-col gap-2">
-            <label className="flex items-center gap-2 text-[11px] text-[var(--konva-ink-muted)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={chatAnon}
-                onChange={(e) => setChatAnon(e.target.checked)}
-              />
-              Chat anonymously
-            </label>
+          <div className="p-3 flex flex-col gap-2.5">
+            <KonvaToggle
+              checked={chatAnon}
+              onChange={setChatAnon}
+              label="Chat anonymously"
+            />
             <div className="flex gap-2">
               <input
                 value={chatDraft}
@@ -772,35 +778,44 @@ export function LiveScreen() {
           Real-time creator broadcasts
         </p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {liveList.map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            onClick={() => setState((s) => ({ ...s, activeBroadcastId: b.id }))}
-            className="rounded-2xl overflow-hidden bg-[var(--konva-surface)] border border-[var(--konva-border)] hover:border-[var(--konva-gold)] text-left cursor-pointer"
-          >
-            <KonvaMediaFrame
-              src={b.coverImageUri}
-              alt={b.title}
-              aspectClass="aspect-[16/9]"
-              className="rounded-none border-0"
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 p-4 flex flex-col justify-between">
-                <span className="self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FF3B6B] text-white text-xs font-bold">
-                  <Radio className="w-3.5 h-3.5" /> LIVE
-                </span>
-                <div className="text-white">
-                  <p className="font-display font-bold text-lg">{b.title}</p>
-                  <p className="text-xs text-white/80 tabular-nums">
-                    {b.creatorDisplayName} · {b.category} · {b.viewerCount} viewers
-                  </p>
-                </div>
-              </div>
-            </KonvaMediaFrame>
-          </button>
-        ))}
-      </div>
+      {liveList.length === 0 ? (
+        <KonvaEmptyArt
+          variant="plug"
+          title="No Live Broadcasts Right Now"
+          description="When verified creators start a live session, it will appear here in real time."
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {liveList.map((b, idx) => (
+            <KonvaStaggerItem key={b.id} index={idx}>
+              <KonvaTiltCard
+                glowColor="rgba(255, 59, 107, 0.24)"
+                onClick={() => setState((s) => ({ ...s, activeBroadcastId: b.id }))}
+                className="rounded-2xl overflow-hidden bg-[var(--konva-surface)] konva-shadow-card text-left cursor-pointer"
+              >
+                <KonvaMediaFrame
+                  src={b.coverImageUri}
+                  alt={b.title}
+                  aspectClass="aspect-[16/9]"
+                  className="rounded-none"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050612]/88 via-transparent to-[#050612]/30 p-4 flex flex-col justify-between">
+                    <span className="self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FF3B6B] text-white text-xs font-bold shadow-[0_4px_14px_rgba(255,59,107,0.45)]">
+                      <Radio className="w-3.5 h-3.5" /> LIVE
+                    </span>
+                    <div className="text-white">
+                      <p className="font-display font-bold text-lg">{b.title}</p>
+                      <p className="text-xs text-white/85 tabular-nums">
+                        {b.creatorDisplayName} · {b.category} · {b.viewerCount} viewers
+                      </p>
+                    </div>
+                  </div>
+                </KonvaMediaFrame>
+              </KonvaTiltCard>
+            </KonvaStaggerItem>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

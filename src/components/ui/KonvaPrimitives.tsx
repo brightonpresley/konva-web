@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
 export function KonvaLogoMark({
@@ -36,7 +36,7 @@ export function KonvaBrandLockup({
           KONVA
         </span>
         {showOperator && (
-          <span className="text-[10px] text-[var(--konva-ink-muted)] mt-0.5">
+          <span className="text-[11px] font-medium text-[var(--konva-ink-muted)] mt-0.5">
             Operated by Prestech
           </span>
         )}
@@ -63,7 +63,8 @@ export function KonvaPrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00CFFF] disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-[#F000D8] to-[#8500FF] hover:brightness-110 active:scale-[0.98] ${className}`}
+      style={{ backgroundImage: 'var(--konva-grad-primary)' }}
+      className={`konva-btn-press konva-shadow-magenta inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl font-semibold text-sm text-white whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:brightness-110 ${className}`}
     >
       {children}
     </button>
@@ -88,7 +89,8 @@ export function KonvaGoldButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-xl font-semibold text-sm text-[#050612] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C675] disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-[#E5C675] to-[#C8A44D] hover:brightness-105 active:scale-[0.98] ${className}`}
+      style={{ backgroundImage: 'var(--konva-grad-gold)' }}
+      className={`konva-btn-press konva-shadow-gold inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-xl font-semibold text-sm text-[#050612] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:brightness-105 ${className}`}
     >
       {children}
     </button>
@@ -115,11 +117,11 @@ export function KonvaSecondaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-xl font-semibold text-sm transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--konva-cyan)] disabled:opacity-50 disabled:cursor-not-allowed border ${
+      className={`konva-btn-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-xl font-semibold text-sm whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed border ${
         accentCyan
-          ? 'bg-[var(--konva-elevated)] border-[var(--konva-cyan)]/50 text-[var(--konva-cyan)] hover:bg-[var(--konva-cyan)]/10'
-          : 'bg-[var(--konva-elevated)] border-[var(--konva-border)] text-[var(--konva-ink)] hover:bg-[var(--konva-soft)]'
-      } active:scale-[0.98] ${className}`}
+          ? 'bg-[var(--konva-elevated)] border-[var(--konva-cyan)]/40 text-[var(--konva-cyan)] hover:bg-[var(--konva-cyan)]/10 hover:border-[var(--konva-cyan)]/65 hover:shadow-[var(--konva-shadow-cyan)]'
+          : 'bg-[var(--konva-elevated)] border-[var(--konva-border)] text-[var(--konva-ink)] hover:bg-[var(--konva-soft)] hover:border-[var(--konva-ink-muted)]/35'
+      } ${className}`}
     >
       {children}
     </button>
@@ -138,6 +140,7 @@ export function KonvaTextField({
   rows = 3,
   disabled = false,
   rightSlot,
+  mono = false,
   className = '',
 }: {
   label?: string;
@@ -151,6 +154,7 @@ export function KonvaTextField({
   rows?: number;
   disabled?: boolean;
   rightSlot?: React.ReactNode;
+  mono?: boolean;
   className?: string;
 }) {
   return (
@@ -168,9 +172,9 @@ export function KonvaTextField({
             placeholder={placeholder}
             rows={rows}
             disabled={disabled}
-            className={`w-full rounded-xl bg-[var(--konva-elevated)] border px-3.5 py-2.5 text-sm text-[var(--konva-ink)] placeholder:text-[var(--konva-ink-muted)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--konva-cyan)] disabled:opacity-50 resize-none ${
-              error ? 'border-[var(--konva-error)]' : 'border-[var(--konva-border)]'
-            }`}
+            className={`w-full rounded-xl bg-[var(--konva-elevated)] border px-3.5 py-2.5 text-sm text-[var(--konva-ink)] placeholder:text-[var(--konva-ink-muted)] transition-[border-color,box-shadow,background-color] duration-150 disabled:opacity-50 resize-none ${
+              mono ? 'konva-code' : ''
+            } ${error ? 'border-[var(--konva-error)]' : 'border-[var(--konva-border)] hover:border-[var(--konva-cyan)]/40'}`}
           />
         ) : (
           <input
@@ -179,9 +183,11 @@ export function KonvaTextField({
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             disabled={disabled}
-            className={`w-full min-h-[46px] rounded-xl bg-[var(--konva-elevated)] border px-3.5 text-sm text-[var(--konva-ink)] placeholder:text-[var(--konva-ink-muted)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--konva-cyan)] disabled:opacity-50 ${
-              rightSlot ? 'pr-11' : ''
-            } ${error ? 'border-[var(--konva-error)]' : 'border-[var(--konva-border)]'}`}
+            className={`w-full min-h-[46px] rounded-xl bg-[var(--konva-elevated)] border px-3.5 text-sm text-[var(--konva-ink)] placeholder:text-[var(--konva-ink-muted)] transition-[border-color,box-shadow,background-color] duration-150 disabled:opacity-50 ${
+              mono ? 'konva-code' : ''
+            } ${rightSlot ? 'pr-11' : ''} ${
+              error ? 'border-[var(--konva-error)]' : 'border-[var(--konva-border)] hover:border-[var(--konva-cyan)]/40'
+            }`}
           />
         )}
         {rightSlot && !multiline && (
@@ -212,22 +218,25 @@ export function KonvaAvatar({
   goldRing?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  const initials = name
-    .replace(/^@/, '')
-    .split(/[\s._-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('') || 'K';
+  const initials =
+    name
+      .replace(/^@/, '')
+      .split(/[\s._-]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase())
+      .join('') || 'K';
 
   return (
     <div
-      className={`relative rounded-full shrink-0 ${
-        goldRing ? 'p-[2px] bg-gradient-to-tr from-[#E5C675] via-[#C8A44D] to-[#F000D8]' : ''
+      className={`relative rounded-full shrink-0 isolate ${
+        goldRing
+          ? 'p-[2px] bg-gradient-to-tr from-[#E5C675] via-[#C8A44D] to-[#F000D8] shadow-[0_4px_14px_-4px_rgba(200,164,77,0.45)]'
+          : ''
       }`}
       style={{ width: size, height: size }}
     >
-      <div className="w-full h-full rounded-full overflow-hidden bg-[var(--konva-soft)] flex items-center justify-center border border-[var(--konva-border)]">
+      <div className="w-full h-full rounded-full overflow-hidden bg-[var(--konva-soft)] flex items-center justify-center ring-1 ring-[var(--konva-border)]">
         {src && !failed ? (
           <img
             src={src}
@@ -245,7 +254,7 @@ export function KonvaAvatar({
       {isOnline && (
         <span
           aria-label="Online"
-          className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#00E5A3] ring-2 ring-[var(--konva-canvas)]"
+          className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#00E5A3] ring-2 ring-[var(--konva-canvas)] shadow-[0_0_8px_rgba(0,229,163,0.6)]"
         />
       )}
     </div>
@@ -266,21 +275,27 @@ export function KonvaMediaFrame({
   children?: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
   return (
     <div
-      className={`relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0B1026] via-[#171B2A] to-[#050612] border border-[var(--konva-border)] ${aspectClass} ${className}`}
+      className={`relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0B1026] via-[#171B2A] to-[#050612] ${aspectClass} ${className}`}
     >
       {src && !failed ? (
         <img
           src={src}
           alt={alt}
           referrerPolicy="no-referrer"
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
-          className="w-full h-full object-cover"
+          className={`w-full h-full object-cover transition-opacity duration-300 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center p-4 text-center">
-          <span className="text-xs text-[#949AB0] font-medium">{alt}</span>
+          <span className="text-xs text-[#98A0B8] font-medium">{alt}</span>
         </div>
       )}
       {children}
@@ -303,10 +318,20 @@ export function KonvaModal({
   maxWidth?: string;
   children: React.ReactNode;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050612]/72 backdrop-blur-md animate-konva-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -315,7 +340,7 @@ export function KonvaModal({
       }}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[88vh] flex flex-col rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] overflow-hidden animate-konva-fade-up`}
+        className={`w-full ${maxWidth} max-h-[88vh] flex flex-col rounded-2xl konva-glass border border-white/10 konva-shadow-modal overflow-hidden animate-konva-modal`}
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[var(--konva-divider)]">
           <div className="min-w-0">
@@ -330,7 +355,7 @@ export function KonvaModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)] hover:text-[var(--konva-ink)] cursor-pointer shrink-0"
+            className="konva-btn-press min-w-[38px] min-h-[38px] rounded-xl flex items-center justify-center text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)] hover:text-[var(--konva-ink)] cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -341,6 +366,7 @@ export function KonvaModal({
   );
 }
 
+/* 10. Navigation Indicator — smoothly sliding thumb inside segmented tabs */
 export function KonvaSegmentedTabs<T extends string>({
   items,
   value,
@@ -352,20 +378,65 @@ export function KonvaSegmentedTabs<T extends string>({
   onChange: (value: T) => void;
   className?: string;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  useLayoutEffect(() => {
+    const update = () => {
+      const container = containerRef.current;
+      const activeBtn = buttonRefs.current.get(value);
+      if (!container || !activeBtn) return;
+      const cRect = container.getBoundingClientRect();
+      const bRect = activeBtn.getBoundingClientRect();
+      setIndicator({
+        left: bRect.left - cRect.left + container.scrollLeft,
+        width: bRect.width,
+        ready: true,
+      });
+    };
+
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [value, items]);
+
   return (
     <div
-      className={`flex items-center gap-1 p-1 rounded-xl bg-[var(--konva-surface)] border border-[var(--konva-border)] overflow-x-auto ${className}`}
+      ref={containerRef}
+      role="tablist"
+      className={`relative flex items-center gap-1 p-1 rounded-xl bg-[var(--konva-surface)] konva-shadow-card overflow-x-auto no-scrollbar ${className}`}
     >
+      {indicator.ready && (
+        <span
+          aria-hidden="true"
+          className="konva-nav-indicator pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-[var(--konva-elevated)] shadow-[0_4px_14px_-4px_rgba(133,0,255,0.28)]"
+          style={{
+            width: `${indicator.width}px`,
+            transform: `translate3d(${indicator.left}px, 0, 0)`,
+          }}
+        />
+      )}
       {items.map((item) => {
         const active = item.value === value;
         return (
           <button
             key={item.value}
+            ref={(el) => {
+              if (el) buttonRefs.current.set(item.value, el);
+              else buttonRefs.current.delete(item.value);
+            }}
             type="button"
+            role="tab"
+            aria-selected={active}
             onClick={() => onChange(item.value)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`konva-btn-press relative z-10 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               active
-                ? 'bg-[var(--konva-elevated)] text-[var(--konva-ink)]'
+                ? 'text-[var(--konva-ink)]'
                 : 'text-[var(--konva-ink-muted)] hover:text-[var(--konva-ink)]'
             }`}
           >

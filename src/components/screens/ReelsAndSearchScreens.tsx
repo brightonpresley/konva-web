@@ -25,6 +25,12 @@ import {
   KonvaSegmentedTabs,
   KonvaTextField,
 } from '../ui/KonvaPrimitives';
+import {
+  KonvaEmptyArt,
+  KonvaHoverLiftCard,
+  KonvaStaggerItem,
+  KonvaTiltCard,
+} from '../ui/KonvaMotion';
 
 export function ReelsScreen() {
   const { state, setState, togglePulsePost, toggleSavePost, toggleFollow } = useKonvaStore();
@@ -35,21 +41,21 @@ export function ReelsScreen() {
 
   if (reels.length === 0) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] flex items-center justify-center">
-          <Play className="w-7 h-7 text-[var(--konva-gold-bright)]" />
-        </div>
-        <h2 className="font-display font-bold text-xl text-[var(--konva-ink)]">No Reels Yet</h2>
-        <p className="text-sm text-[var(--konva-ink-muted)]">
-          Vertical video reels published on KONVA appear here with full-screen playback.
-        </p>
-        <KonvaPrimaryButton
-          onClick={() =>
-            setState((s) => ({ ...s, activeComposerMode: NewPostComposerMode.REEL }))
+      <div className="max-w-lg mx-auto px-4 py-14 pb-28">
+        <KonvaEmptyArt
+          variant="reels"
+          title="No Reels Yet"
+          description="Vertical video reels published on KONVA appear here with full-screen playback."
+          action={
+            <KonvaPrimaryButton
+              onClick={() =>
+                setState((s) => ({ ...s, activeComposerMode: NewPostComposerMode.REEL }))
+              }
+            >
+              <Play className="w-4 h-4" /> Create Reel
+            </KonvaPrimaryButton>
           }
-        >
-          Create Reel
-        </KonvaPrimaryButton>
+        />
       </div>
     );
   }
@@ -240,33 +246,34 @@ export function SearchDiscoveryScreen() {
       )}
 
       {(scope === 'ALL' || scope === 'HASHTAGS') && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {mediaPosts.map((post) => (
-            <div
-              key={post.id}
-              className="group relative rounded-xl overflow-hidden cursor-pointer"
-              onClick={() => setState((s) => ({ ...s, inspectedUserHandle: post.authorHandle }))}
-            >
-              <KonvaMediaFrame
-                src={post.mediaUris[0]}
-                alt={post.caption || post.content}
-                aspectClass="aspect-square"
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+          {mediaPosts.map((post, idx) => (
+            <KonvaStaggerItem key={post.id} index={idx}>
+              <KonvaTiltCard
+                onClick={() => setState((s) => ({ ...s, inspectedUserHandle: post.authorHandle }))}
+                className="group rounded-xl overflow-hidden cursor-pointer konva-shadow-card"
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-3">
-                  <p className="text-xs font-semibold text-white truncate">
-                    {post.caption || post.authorHandle}
-                  </p>
-                  <p className="text-[11px] text-white/80 flex items-center gap-2 mt-0.5 tabular-nums">
-                    <span className="inline-flex items-center gap-1">
-                      <Heart className="w-3 h-3" /> {post.pulseCount}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MessageCircle className="w-3 h-3" /> {post.comments.length}
-                    </span>
-                  </p>
-                </div>
-              </KonvaMediaFrame>
-            </div>
+                <KonvaMediaFrame
+                  src={post.mediaUris[0]}
+                  alt={post.caption || post.content}
+                  aspectClass="aspect-square"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050612]/85 via-transparent to-transparent flex flex-col justify-end p-3">
+                    <p className="text-xs font-semibold text-white truncate">
+                      {post.caption || post.authorHandle}
+                    </p>
+                    <p className="text-[11px] text-white/85 flex items-center gap-2 mt-0.5 tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <Heart className="w-3 h-3" /> {post.pulseCount}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MessageCircle className="w-3 h-3" /> {post.comments.length}
+                      </span>
+                    </p>
+                  </div>
+                </KonvaMediaFrame>
+              </KonvaTiltCard>
+            </KonvaStaggerItem>
           ))}
         </div>
       )}
@@ -277,52 +284,51 @@ export function SearchDiscoveryScreen() {
             Verified Creators
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {matchingCreators.map((c) => {
+            {matchingCreators.map((c, idx) => {
               const isFav = state.favoriteCreators.some((f) => f.creatorUserId === c.creatorUserId);
               const isFollowing = state.followingHandles.includes(normalizeHandle(c.creatorHandle));
               return (
-                <div
-                  key={c.creatorUserId}
-                  className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-4 flex items-center gap-3.5"
-                >
-                  <KonvaAvatar name={c.title} size={48} goldRing />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[var(--konva-ink)] flex items-center gap-1.5 truncate">
-                      {c.title}
-                      <Verified className="w-4 h-4 text-[var(--konva-gold-bright)] shrink-0" />
-                    </p>
-                    <p className="text-xs text-[var(--konva-ink-muted)] truncate">
-                      {c.creatorHandle} · {c.category} ·{' '}
-                      <span className="tabular-nums">{c.followerCount.toLocaleString()} followers</span>
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        toggleFavoriteCreator({
-                          creatorUserId: c.creatorUserId,
-                          creatorHandle: c.creatorHandle,
-                          creatorTitle: c.title,
-                          category: c.category,
-                        })
-                      }
-                      aria-label="Favorite creator"
-                      className={`min-w-[38px] min-h-[38px] rounded-lg flex items-center justify-center border border-[var(--konva-border)] cursor-pointer ${
-                        isFav ? 'text-[var(--konva-gold-bright)]' : 'text-[var(--konva-ink-muted)]'
-                      }`}
-                    >
-                      <Star className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleFollow(c.creatorHandle)}
-                      className="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--konva-elevated)] border border-[var(--konva-gold)]/40 text-[var(--konva-gold-bright)] cursor-pointer"
-                    >
-                      {isFollowing ? 'Following' : 'Follow'}
-                    </button>
-                  </div>
-                </div>
+                <KonvaStaggerItem key={c.creatorUserId} index={idx}>
+                  <KonvaHoverLiftCard className="p-4 flex items-center gap-3.5">
+                    <KonvaAvatar name={c.title} size={48} goldRing />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[var(--konva-ink)] flex items-center gap-1.5 truncate">
+                        {c.title}
+                        <Verified className="w-4 h-4 text-[var(--konva-gold-bright)] shrink-0" />
+                      </p>
+                      <p className="text-xs text-[var(--konva-ink-muted)] truncate">
+                        {c.creatorHandle} · {c.category} ·{' '}
+                        <span className="tabular-nums">{c.followerCount.toLocaleString()} followers</span>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          toggleFavoriteCreator({
+                            creatorUserId: c.creatorUserId,
+                            creatorHandle: c.creatorHandle,
+                            creatorTitle: c.title,
+                            category: c.category,
+                          })
+                        }
+                        aria-label="Favorite creator"
+                        className={`konva-btn-press min-w-[38px] min-h-[38px] rounded-lg flex items-center justify-center bg-[var(--konva-elevated)] cursor-pointer ${
+                          isFav ? 'text-[var(--konva-gold-bright)]' : 'text-[var(--konva-ink-muted)]'
+                        }`}
+                      >
+                        <Star className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleFollow(c.creatorHandle)}
+                        className="konva-btn-press px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--konva-elevated)] text-[var(--konva-gold-bright)] hover:bg-[var(--konva-gold-container)] cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {isFollowing ? 'Following' : 'Follow'}
+                      </button>
+                    </div>
+                  </KonvaHoverLiftCard>
+                </KonvaStaggerItem>
               );
             })}
           </div>
@@ -333,7 +339,7 @@ export function SearchDiscoveryScreen() {
         <section className="flex flex-col gap-3">
           <h2 className="font-display font-bold text-lg text-[var(--konva-ink)]">People</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {matchingPeople.map((person) => {
+            {matchingPeople.map((person, idx) => {
               const norm = normalizeHandle(person.username);
               const isFriend = state.friendHandles.includes(norm);
               const outgoing = state.outgoingFriendRequestHandles.includes(norm);
@@ -341,39 +347,38 @@ export function SearchDiscoveryScreen() {
                 (r) => normalizeHandle(r.requesterHandle) === norm,
               );
               return (
-                <div
-                  key={person.id}
-                  className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-4 flex items-center gap-3.5"
-                >
-                  <KonvaAvatar
-                    name={person.displayName}
-                    src={person.avatarUri}
-                    size={46}
-                    isOnline={person.isOnline}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[var(--konva-ink)] truncate">
-                      {person.displayName}
-                    </p>
-                    <p className="text-xs text-[var(--konva-ink-muted)] truncate">
-                      {person.username} · {person.location || 'KONVA Member'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      incoming
-                        ? acceptFriendRequest(person.username)
-                        : !isFriend
-                          ? sendFriendRequest(person.username)
-                          : undefined
-                    }
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-[var(--konva-ink)] cursor-pointer shrink-0"
-                  >
-                    <UserPlus className="w-3.5 h-3.5" />
-                    {isFriend ? 'Friends' : incoming ? 'Accept' : outgoing ? 'Requested' : 'Add Friend'}
-                  </button>
-                </div>
+                <KonvaStaggerItem key={person.id} index={idx}>
+                  <KonvaHoverLiftCard className="p-4 flex items-center gap-3.5">
+                    <KonvaAvatar
+                      name={person.displayName}
+                      src={person.avatarUri}
+                      size={46}
+                      isOnline={person.isOnline}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[var(--konva-ink)] truncate">
+                        {person.displayName}
+                      </p>
+                      <p className="text-xs text-[var(--konva-ink-muted)] truncate">
+                        {person.username} · {person.location || 'KONVA Member'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        incoming
+                          ? acceptFriendRequest(person.username)
+                          : !isFriend
+                            ? sendFriendRequest(person.username)
+                            : undefined
+                      }
+                      className="konva-btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--konva-elevated)] text-[var(--konva-ink)] hover:bg-[var(--konva-soft)] cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      {isFriend ? 'Friends' : incoming ? 'Accept' : outgoing ? 'Requested' : 'Add Friend'}
+                    </button>
+                  </KonvaHoverLiftCard>
+                </KonvaStaggerItem>
               );
             })}
           </div>

@@ -16,6 +16,7 @@ import {
   KonvaPrimaryButton,
   KonvaTextField,
 } from '../ui/KonvaPrimitives';
+import { KonvaStaggerItem, KonvaToggle } from '../ui/KonvaMotion';
 
 export function CreateSheetModal() {
   const { state, setState, selectTab } = useKonvaStore();
@@ -67,23 +68,24 @@ export function CreateSheetModal() {
               selectTab(DashboardTab.LIVE);
             },
           },
-        ].map((opt) => {
+        ].map((opt, idx) => {
           const Icon = opt.icon;
           return (
-            <button
-              key={opt.title}
-              type="button"
-              onClick={opt.action}
-              className="flex items-center gap-3.5 p-4 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] hover:border-[var(--konva-gold)]/70 text-left cursor-pointer transition-colors"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[var(--konva-soft)] flex items-center justify-center text-[var(--konva-gold-bright)] shrink-0">
-                <Icon className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-[var(--konva-ink)]">{opt.title}</p>
-                <p className="text-xs text-[var(--konva-ink-muted)]">{opt.desc}</p>
-              </div>
-            </button>
+            <KonvaStaggerItem key={opt.title} index={idx}>
+              <button
+                type="button"
+                onClick={opt.action}
+                className="konva-hover-lift konva-btn-press w-full flex items-center gap-3.5 p-4 rounded-xl bg-[var(--konva-elevated)] text-left cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[var(--konva-soft)] flex items-center justify-center text-[var(--konva-gold-bright)] shrink-0 shadow-[0_6px_16px_-6px_rgba(200,164,77,0.35)]">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-[var(--konva-ink)]">{opt.title}</p>
+                  <p className="text-xs text-[var(--konva-ink-muted)] mt-0.5">{opt.desc}</p>
+                </div>
+              </button>
+            </KonvaStaggerItem>
           );
         })}
       </div>
@@ -169,29 +171,31 @@ export function PostComposerModal() {
                 key={img || 'none'}
                 type="button"
                 onClick={() => setMediaUri(img)}
-                className={`h-14 rounded-xl border-2 overflow-hidden flex items-center justify-center text-[10px] font-medium cursor-pointer ${
+                className={`konva-btn-press h-14 rounded-xl border-2 overflow-hidden flex items-center justify-center text-[11px] font-medium cursor-pointer ${
                   mediaUri === img
-                    ? 'border-[#E5C675]'
-                    : 'border-[var(--konva-border)] opacity-75'
+                    ? 'border-[#E5C675] shadow-[var(--konva-shadow-gold)]'
+                    : 'border-transparent opacity-75 hover:opacity-100'
                 }`}
               >
                 {img ? (
                   <img src={img} alt="Preset" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-[var(--konva-ink-muted)]">None</span>
+                  <span className="text-[var(--konva-ink-muted)] bg-[var(--konva-elevated)] w-full h-full flex items-center justify-center">
+                    None
+                  </span>
                 )}
               </button>
             ))}
           </div>
         </div>
-        <label className="flex items-center gap-2 text-xs text-[var(--konva-ink-secondary)] cursor-pointer">
-          <input
-            type="checkbox"
+        <div className="rounded-xl bg-[var(--konva-elevated)] px-3.5 py-2.5">
+          <KonvaToggle
             checked={isAnon}
-            onChange={(e) => setIsAnon(e.target.checked)}
+            onChange={setIsAnon}
+            label="Post anonymously"
+            description="Hides your @username and displays a rotating alias."
           />
-          Post anonymously
-        </label>
+        </div>
         <KonvaPrimaryButton
           onClick={() => {
             if (!content.trim()) return;
@@ -238,24 +242,29 @@ export function NotificationsModal() {
         >
           Mark all read
         </button>
-        {state.notifications.map((n) => (
-          <div
-            key={n.id}
-            className={`p-3.5 rounded-xl border text-xs ${
-              n.unread
-                ? 'bg-[var(--konva-elevated)] border-[var(--konva-cyan)]/40'
-                : 'bg-[var(--konva-surface)] border-[var(--konva-border)]'
-            }`}
-          >
-            <div className="flex items-start gap-2.5">
-              <Bell className="w-4 h-4 text-[var(--konva-cyan)] shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-[var(--konva-ink)]">{n.title}</p>
-                <p className="text-[var(--konva-ink-secondary)] mt-0.5">{n.detail}</p>
-                <p className="text-[10px] text-[var(--konva-ink-muted)] mt-1">{n.timestampLabel}</p>
+        {state.notifications.map((n, idx) => (
+          <KonvaStaggerItem key={n.id} index={idx}>
+            <div
+              className={`p-3.5 rounded-xl text-xs transition-colors ${
+                n.unread
+                  ? 'bg-[var(--konva-elevated)] shadow-[0_6px_18px_-10px_rgba(0,207,255,0.45)]'
+                  : 'bg-[var(--konva-surface)]/70'
+              }`}
+            >
+              <div className="flex items-start gap-2.5">
+                <Bell className="w-4 h-4 text-[var(--konva-cyan)] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-[var(--konva-ink)]">{n.title}</p>
+                  <p className="text-[var(--konva-ink-secondary)] mt-0.5 leading-relaxed">
+                    {n.detail}
+                  </p>
+                  <p className="konva-code text-[11px] text-[var(--konva-ink-muted)] mt-1">
+                    {n.timestampLabel}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          </KonvaStaggerItem>
         ))}
       </div>
     </KonvaModal>
@@ -317,10 +326,17 @@ export function InspectedProfileModal() {
             </p>
           </div>
         </div>
-        <p className="text-sm text-[var(--konva-ink-secondary)]">
-          {user?.bio || creator?.bio || 'Active member of the KONVA network.'}
-        </p>
-        <div className="flex gap-2">
+        {(user?.bio || creator?.bio) && (
+          <blockquote className="konva-quote text-sm text-[var(--konva-ink-secondary)] leading-relaxed">
+            {user?.bio || creator?.bio}
+          </blockquote>
+        )}
+        {!user?.bio && !creator?.bio && (
+          <p className="text-sm text-[var(--konva-ink-secondary)]">
+            Active member of the KONVA network.
+          </p>
+        )}
+        <div className="flex items-center gap-2 flex-nowrap">
           <KonvaPrimaryButton
             className="flex-1"
             onClick={() => toggleFollow(handle)}
@@ -333,7 +349,7 @@ export function InspectedProfileModal() {
               setState((s) => ({ ...s, inspectedUserHandle: null }));
               openOrStartThread(handle);
             }}
-            className="flex-1 min-h-[46px] rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-sm font-semibold text-[var(--konva-ink)] cursor-pointer"
+            className="konva-btn-press flex-1 min-h-[46px] rounded-xl bg-[var(--konva-elevated)] text-sm font-semibold text-[var(--konva-ink)] hover:bg-[var(--konva-soft)] cursor-pointer whitespace-nowrap shrink-0"
           >
             Message
           </button>

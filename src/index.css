@@ -16,51 +16,109 @@
 }
 
 :root {
-  --konva-canvas: #f5f7ff;
-  --konva-surface: #eceffc;
+  /* Palette — hue-aligned futuristic daylight (230deg indigo-slate base) */
+  --konva-canvas: #f4f6fd;
+  --konva-surface: #ebeffb;
   --konva-elevated: #ffffff;
-  --konva-soft: #e2e7fa;
-  --konva-ink: #0c1024;
-  --konva-ink-secondary: #3c4363;
-  --konva-ink-muted: #5a6282;
-  --konva-border: #cbd3ee;
-  --konva-divider: #dce2f5;
-  --konva-magenta: #c400b0;
-  --konva-purple: #8500ff;
-  --konva-cyan: #0086b3;
-  --konva-gold: #9e7820;
+  --konva-soft: #e0e6f8;
+  --konva-ink: #0c1026;
+  --konva-ink-secondary: #373f60;
+  --konva-ink-muted: #525b7d;
+  --konva-border: rgba(55, 63, 96, 0.14);
+  --konva-divider: rgba(55, 63, 96, 0.1);
+
+  /* Brand & Accent */
+  --konva-magenta: #bf00ad;
+  --konva-purple: #7d00f2;
+  --konva-cyan: #007ea8;
+  --konva-gold: #9a741e;
   --konva-gold-bright: #b58b28;
   --konva-gold-container: #faf1da;
-  --konva-success: #008a63;
+
+  /* Semantic */
+  --konva-success: #00825d;
   --konva-success-bg: #d9f7ee;
-  --konva-warning: #b86e00;
+  --konva-warning: #ad6800;
   --konva-warning-bg: #fff2d6;
-  --konva-error: #d41448;
+  --konva-error: #cc1244;
   --konva-error-bg: #ffe2ea;
+
+  /* Radii & Spacing Tokens */
+  --konva-radius-sm: 0.625rem;
+  --konva-radius-md: 0.875rem;
+  --konva-radius-lg: 1.125rem;
+  --konva-radius-xl: 1.5rem;
+
+  /* Tinted Shadows (hue-matched instead of harsh pure black) */
+  --konva-shadow-card: 0 8px 24px -10px rgba(32, 38, 86, 0.12), 0 2px 6px -2px rgba(32, 38, 86, 0.06);
+  --konva-shadow-lift: 0 18px 36px -14px rgba(125, 0, 242, 0.2), 0 6px 14px -6px rgba(12, 16, 38, 0.1);
+  --konva-shadow-magenta: 0 10px 26px -8px rgba(191, 0, 173, 0.38), 0 4px 10px -4px rgba(125, 0, 242, 0.28);
+  --konva-shadow-purple: 0 10px 28px -10px rgba(125, 0, 242, 0.32);
+  --konva-shadow-cyan: 0 10px 26px -10px rgba(0, 126, 168, 0.32);
+  --konva-shadow-gold: 0 10px 26px -8px rgba(154, 116, 30, 0.35);
+  --konva-shadow-modal: 0 28px 70px -18px rgba(24, 18, 66, 0.28), 0 0 0 1px rgba(125, 0, 242, 0.08);
+  --konva-focus-ring: #007ea8;
+
+  /* Eased Gradients */
+  --konva-grad-primary: linear-gradient(115deg, #d800c3 0%, #b300de 42%, #7d00f2 100%);
+  --konva-grad-gold: linear-gradient(115deg, #ebd082 0%, #cfa94f 48%, #a98126 100%);
+  --konva-grad-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.85) 0%, rgba(235, 239, 251, 0.65) 100%);
+
+  /* Motion Design System Tokens */
+  --konva-dur-instant: 110ms;
+  --konva-dur-fast: 180ms;
+  --konva-dur-base: 260ms;
+  --konva-dur-slow: 420ms;
+  --konva-dur-shimmer: 1550ms;
+  --konva-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --konva-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --konva-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --konva-ease-squash: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --konva-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 .dark {
+  /* Palette — hue-aligned deep cosmic violet-indigo (234deg-245deg) */
   --konva-canvas: #050612;
   --konva-surface: #0b1026;
-  --konva-elevated: #171b2a;
-  --konva-soft: #1e2336;
-  --konva-ink: #ffffff;
-  --konva-ink-secondary: #b5bacb;
-  --konva-ink-muted: #949ab0;
-  --konva-border: #2c324b;
-  --konva-divider: #1e2336;
+  --konva-elevated: #14192e;
+  --konva-soft: #1d233d;
+  --konva-ink: #f7f8ff;
+  --konva-ink-secondary: #bcc2d6;
+  --konva-ink-muted: #98a0b8;
+  --konva-border: rgba(155, 165, 215, 0.14);
+  --konva-divider: rgba(155, 165, 215, 0.09);
+
+  /* Brand & Accent */
   --konva-magenta: #f000d8;
   --konva-purple: #8500ff;
   --konva-cyan: #00cfff;
   --konva-gold: #c8a44d;
   --konva-gold-bright: #e5c675;
   --konva-gold-container: #231d10;
+
+  /* Semantic */
   --konva-success: #00e5a3;
   --konva-success-bg: #082e2b;
   --konva-warning: #ffb800;
   --konva-warning-bg: #2f230a;
-  --konva-error: #ff3b6b;
+  --konva-error: #ff4774;
   --konva-error-bg: #380c1c;
+
+  /* Tinted Shadows */
+  --konva-shadow-card: 0 12px 30px -14px rgba(10, 8, 36, 0.72), 0 0 0 1px rgba(133, 0, 255, 0.06);
+  --konva-shadow-lift: 0 22px 44px -16px rgba(133, 0, 255, 0.34), 0 8px 20px -10px rgba(240, 0, 216, 0.18);
+  --konva-shadow-magenta: 0 10px 30px -8px rgba(240, 0, 216, 0.48), 0 4px 12px -4px rgba(133, 0, 255, 0.38);
+  --konva-shadow-purple: 0 14px 36px -12px rgba(133, 0, 255, 0.42);
+  --konva-shadow-cyan: 0 12px 30px -10px rgba(0, 207, 255, 0.3);
+  --konva-shadow-gold: 0 12px 30px -10px rgba(200, 164, 77, 0.38);
+  --konva-shadow-modal: 0 32px 80px -20px rgba(6, 4, 24, 0.88), 0 0 0 1px rgba(133, 0, 255, 0.22), 0 0 60px -20px rgba(240, 0, 216, 0.18);
+  --konva-focus-ring: #00cfff;
+
+  /* Eased Gradients */
+  --konva-grad-primary: linear-gradient(115deg, #f000d8 0%, #c100ed 38%, #8500ff 100%);
+  --konva-grad-gold: linear-gradient(115deg, #edd38b 0%, #d2ae55 46%, #b38c30 100%);
+  --konva-grad-glass: linear-gradient(155deg, rgba(20, 25, 46, 0.82) 0%, rgba(11, 16, 38, 0.72) 55%, rgba(15, 11, 34, 0.78) 100%);
 }
 
 @layer base {
@@ -70,7 +128,7 @@
     color: var(--konva-ink);
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     min-height: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1,
@@ -81,7 +139,13 @@
   }
 
   .dark body {
-    letter-spacing: 0.01em;
+    letter-spacing: 0.006em;
+  }
+
+  /* Clear, accessible focus indicators on every keyboard-interactive element */
+  :is(a, button, input, select, textarea, [tabindex], [role="button"], [role="switch"]):focus-visible {
+    outline: 2px solid var(--konva-focus-ring);
+    outline-offset: 2px;
   }
 }
 
@@ -93,9 +157,91 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Rule 7: Developer-friendly monospace with slashed zeros for IDs, tokens, refs, code */
+.konva-code,
+code,
+pre {
+  font-family: ui-monospace, "JetBrains Mono", "Cascadia Mono", "Fira Code", "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+/* Rule 17: Hanging quotation marks & typographic quotes */
+.konva-quote {
+  position: relative;
+  hanging-punctuation: first last;
+  quotes: "\201C" "\201D" "\2018" "\2019";
+  padding-left: 0.85rem;
+}
+
+.konva-quote::before {
+  content: "\201C";
+  position: absolute;
+  left: -0.05rem;
+  top: -0.15rem;
+  font-family: "Space Grotesk", Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--konva-gold-bright);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.konva-quote::after {
+  content: "\201D";
+  font-family: "Space Grotesk", Georgia, serif;
+  color: var(--konva-gold-bright);
+  opacity: 0.72;
+  margin-left: 0.1rem;
+}
+
+.konva-glass {
+  background-image: var(--konva-grad-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--konva-shadow-card);
+}
+
+.konva-shadow-card {
+  box-shadow: var(--konva-shadow-card);
+}
+
+.konva-shadow-magenta {
+  box-shadow: var(--konva-shadow-magenta);
+}
+
+.konva-shadow-purple {
+  box-shadow: var(--konva-shadow-purple);
+}
+
+.konva-shadow-cyan {
+  box-shadow: var(--konva-shadow-cyan);
+}
+
+.konva-shadow-gold {
+  box-shadow: var(--konva-shadow-gold);
+}
+
+.konva-shadow-modal {
+  box-shadow: var(--konva-shadow-modal);
+}
+
 .text-balance {
   text-wrap: balance;
 }
+
+/* Scrollbar polish without adding harsh lines */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Centralized Keyframes — GPU-composited (transform / opacity only)          */
+/* -------------------------------------------------------------------------- */
 
 @keyframes konvaSpin {
   from {
@@ -118,25 +264,150 @@
 @keyframes konvaPulseSlow {
   0%,
   100% {
-    transform: scale(0.94);
-    opacity: 0.85;
+    transform: scale(0.95);
+    opacity: 0.88;
   }
   50% {
-    transform: scale(1.06);
+    transform: scale(1.05);
     opacity: 1;
   }
 }
 
+/* 6. Staggered Reveal / Fade Up */
 @keyframes konvaFadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
+
+/* 7. Page Transitions */
+@keyframes konvaPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* 5. Spring Modal Enter & Backdrop Fade */
+@keyframes konvaBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes konvaModalSpring {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes konvaSheetSpring {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.98);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* 1. Toggle Squash */
+@keyframes konvaToggleSquashRight {
+  0% {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+  }
+  30% {
+    transform: translate3d(6px, 0, 0) scaleX(1.32) scaleY(0.8);
+  }
+  68% {
+    transform: translate3d(20px, 0, 0) scaleX(0.92) scaleY(1.06);
+  }
+  100% {
+    transform: translate3d(18px, 0, 0) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes konvaToggleSquashLeft {
+  0% {
+    transform: translate3d(18px, 0, 0) scaleX(1) scaleY(1);
+  }
+  30% {
+    transform: translate3d(12px, 0, 0) scaleX(1.32) scaleY(0.8);
+  }
+  68% {
+    transform: translate3d(-2px, 0, 0) scaleX(0.92) scaleY(1.06);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+  }
+}
+
+/* 8. Skeleton Shimmer */
+@keyframes konvaShimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* 9. Toast Slide */
+@keyframes konvaToastIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes konvaToastOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Reusable Animation Utility Classes                                         */
+/* -------------------------------------------------------------------------- */
 
 .animate-konva-spin {
   animation: konvaSpin 3.2s linear infinite;
@@ -151,14 +422,169 @@
 }
 
 .animate-konva-fade-up {
-  animation: konvaFadeUp 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: konvaFadeUp var(--konva-dur-base) var(--konva-ease-standard) both;
 }
 
+.animate-konva-page {
+  animation: konvaPageEnter var(--konva-dur-base) var(--konva-ease-standard) both;
+}
+
+.animate-konva-backdrop {
+  animation: konvaBackdropFade var(--konva-dur-fast) var(--konva-ease-standard) both;
+}
+
+.animate-konva-modal {
+  animation: konvaModalSpring 320ms var(--konva-ease-standard) both;
+}
+
+.animate-konva-sheet {
+  animation: konvaSheetSpring 300ms var(--konva-ease-standard) both;
+}
+
+.animate-konva-stagger {
+  animation: konvaFadeUp 280ms var(--konva-ease-standard) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 10) * 42ms);
+}
+
+.animate-konva-toast-in {
+  animation: konvaToastIn 280ms var(--konva-ease-standard) both;
+}
+
+.animate-konva-toast-out {
+  animation: konvaToastOut 190ms var(--konva-ease-exit) both;
+}
+
+/* 2. Button Press Micro-Interaction */
+.konva-btn-press {
+  transition:
+    transform var(--konva-dur-fast) var(--konva-ease-spring),
+    box-shadow var(--konva-dur-fast) var(--konva-ease-standard),
+    filter var(--konva-dur-fast) var(--konva-ease-standard),
+    background-color var(--konva-dur-fast) var(--konva-ease-standard),
+    color var(--konva-dur-fast) var(--konva-ease-standard),
+    border-color var(--konva-dur-fast) var(--konva-ease-standard);
+  will-change: transform;
+}
+
+.konva-btn-press:not(:disabled):active {
+  transform: scale(0.955);
+  transition-duration: var(--konva-dur-instant);
+  transition-timing-function: var(--konva-ease-standard);
+}
+
+/* 3. Hover Lift */
+.konva-hover-lift {
+  transition:
+    transform var(--konva-dur-base) var(--konva-ease-standard),
+    box-shadow var(--konva-dur-base) var(--konva-ease-standard),
+    border-color var(--konva-dur-fast) var(--konva-ease-standard);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .konva-hover-lift:hover {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: var(--konva-shadow-lift);
+  }
+}
+
+.konva-hover-lift:active {
+  transform: translate3d(0, -1px, 0) scale(0.992);
+}
+
+/* 1. Toggle Squash Thumb Classes */
+.konva-toggle-thumb {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.konva-toggle-thumb[data-state="on"] {
+  animation: konvaToggleSquashRight 340ms var(--konva-ease-standard) forwards;
+}
+
+.konva-toggle-thumb[data-state="off"] {
+  animation: konvaToggleSquashLeft 340ms var(--konva-ease-standard) forwards;
+}
+
+.konva-toggle-thumb[data-init="on"] {
+  animation: none;
+  transform: translate3d(18px, 0, 0);
+}
+
+.konva-toggle-thumb[data-init="off"] {
+  animation: none;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 8. Skeleton Shimmer */
+.konva-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--konva-soft);
+}
+
+.konva-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(133, 0, 255, 0.08) 35%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(0, 207, 255, 0.08) 65%,
+    transparent 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: konvaShimmer var(--konva-dur-shimmer) var(--konva-ease-in-out) infinite;
+}
+
+/* 10. Navigation Indicator glide */
+.konva-nav-indicator {
+  transition:
+    transform 280ms var(--konva-ease-spring),
+    width 280ms var(--konva-ease-standard),
+    height 280ms var(--konva-ease-standard),
+    opacity 180ms var(--konva-ease-standard);
+  will-change: transform, width, height;
+}
+
+/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .animate-konva-spin,
   .animate-konva-spin-reverse,
   .animate-konva-pulse,
-  .animate-konva-fade-up {
+  .animate-konva-fade-up,
+  .animate-konva-page,
+  .animate-konva-backdrop,
+  .animate-konva-modal,
+  .animate-konva-sheet,
+  .animate-konva-stagger,
+  .animate-konva-toast-in,
+  .animate-konva-toast-out,
+  .konva-skeleton::after {
     animation: none !important;
+  }
+
+  .konva-btn-press,
+  .konva-hover-lift,
+  .konva-nav-indicator,
+  .konva-toggle-thumb {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .konva-toggle-thumb[data-state="on"],
+  .konva-toggle-thumb[data-init="on"] {
+    transform: translate3d(18px, 0, 0) !important;
+  }
+
+  .konva-toggle-thumb[data-state="off"],
+  .konva-toggle-thumb[data-init="off"] {
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  .konva-hover-lift:hover {
+    transform: none !important;
   }
 }

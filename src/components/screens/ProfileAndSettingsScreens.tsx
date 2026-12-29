@@ -21,6 +21,11 @@ import {
   KonvaSegmentedTabs,
   KonvaTextField,
 } from '../ui/KonvaPrimitives';
+import {
+  KonvaHoverLiftCard,
+  KonvaStaggerItem,
+  KonvaToggle,
+} from '../ui/KonvaMotion';
 
 export function ProfileScreen({
   onOpenLegal,
@@ -67,19 +72,19 @@ export function ProfileScreen({
         </div>
 
         {/* Appearance */}
-        <section className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex items-center justify-between gap-4">
+        <section className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-5 flex items-center justify-between gap-4">
           <div>
             <h2 className="font-display font-bold text-base text-[var(--konva-ink)]">
               Appearance &amp; Theme
             </h2>
-            <p className="text-xs text-[var(--konva-ink-muted)] mt-0.5">
+            <p className="text-xs text-[var(--konva-ink-muted)] mt-0.5 leading-relaxed">
               Switch between KONVA’s dark-first neon palette and futuristic daylight surfaces.
             </p>
           </div>
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-xs font-semibold text-[var(--konva-ink)] cursor-pointer shrink-0"
+            className="konva-btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--konva-elevated)] text-xs font-semibold text-[var(--konva-ink)] hover:bg-[var(--konva-soft)] cursor-pointer whitespace-nowrap shrink-0"
           >
             {state.settings.themeMode === KonvaThemeMode.DARK ? (
               <>
@@ -93,51 +98,45 @@ export function ProfileScreen({
           </button>
         </section>
 
-        {/* Video & Playback */}
-        <section className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex flex-col gap-3">
+        {/* Preferences & Privacy with Toggle Squash */}
+        <section className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-5 flex flex-col gap-3.5">
           <h2 className="font-display font-bold text-base text-[var(--konva-ink)]">
             Preferences &amp; Privacy
           </h2>
-          {(
-            [
-              ['notificationsEnabled', 'Push & in-app notifications'],
-              ['readReceiptsEnabled', 'Read receipts in private threads'],
-              ['anonymousModeDefault', 'Default to anonymous posting'],
-              ['autoplayVideosEnabled', 'Autoplay videos & reels'],
-              ['dataSaverModeEnabled', 'Data saver mode (pause autoplay)'],
-              ['optionalAnalyticsConsent', 'Optional diagnostics & analytics consent'],
-              ['marketingEmailsSubscribed', 'Optional promotional & creator emails'],
-            ] as const
-          ).map(([key, label]) => (
-            <label
-              key={key}
-              className="flex items-center justify-between gap-4 py-1.5 text-sm text-[var(--konva-ink-secondary)] cursor-pointer"
-            >
-              <span>{label}</span>
-              <input
-                type="checkbox"
+          <div className="flex flex-col gap-3">
+            {(
+              [
+                ['notificationsEnabled', 'Push & in-app notifications'],
+                ['readReceiptsEnabled', 'Read receipts in private threads'],
+                ['anonymousModeDefault', 'Default to anonymous posting'],
+                ['autoplayVideosEnabled', 'Autoplay videos & reels'],
+                ['dataSaverModeEnabled', 'Data saver mode (pause autoplay)'],
+                ['optionalAnalyticsConsent', 'Optional diagnostics & analytics consent'],
+                ['marketingEmailsSubscribed', 'Optional promotional & creator emails'],
+              ] as const
+            ).map(([key, label]) => (
+              <KonvaToggle
+                key={key}
+                label={label}
                 checked={state.settings[key]}
-                onChange={(e) =>
-                  updateSettings((prev) => ({ ...prev, [key]: e.target.checked }))
-                }
-                className="w-4 h-4 accent-[#F000D8]"
+                onChange={(next) => updateSettings((prev) => ({ ...prev, [key]: next }))}
               />
-            </label>
-          ))}
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => {
               updateSettings((s) => ({ ...s, marketingEmailsSubscribed: false }));
               showToast('Unsubscribed from marketing emails (unsubscribe@konva.app).');
             }}
-            className="self-start text-xs font-medium text-[var(--konva-cyan)] hover:underline cursor-pointer mt-1"
+            className="konva-btn-press self-start text-xs font-semibold text-[var(--konva-cyan)] hover:underline cursor-pointer mt-1"
           >
             Unsubscribe from Marketing Emails
           </button>
         </section>
 
         {/* Legal & Compliance */}
-        <section className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex flex-col gap-2.5">
+        <section className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-5 flex flex-col gap-3">
           <h2 className="font-display font-bold text-base text-[var(--konva-ink)] flex items-center gap-2">
             <Shield className="w-4 h-4 text-[var(--konva-cyan)]" />
             Legal &amp; Compliance
@@ -158,7 +157,7 @@ export function ProfileScreen({
                 key={doc}
                 type="button"
                 onClick={() => onOpenLegal(doc)}
-                className="px-3 py-2 rounded-lg bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-xs font-medium text-[var(--konva-ink)] hover:border-[var(--konva-cyan)] cursor-pointer"
+                className="konva-btn-press px-3 py-2 rounded-lg bg-[var(--konva-elevated)] text-xs font-medium text-[var(--konva-ink)] hover:bg-[var(--konva-soft)] hover:text-[var(--konva-cyan)] cursor-pointer whitespace-nowrap"
               >
                 {label}
               </button>
@@ -167,18 +166,18 @@ export function ProfileScreen({
         </section>
 
         {/* Account Deletion */}
-        <section className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-error)]/40 p-5 flex flex-col gap-3">
+        <section className="rounded-2xl bg-[var(--konva-surface)] shadow-[0_10px_28px_-14px_rgba(255,71,116,0.35)] p-5 flex flex-col gap-3">
           <h2 className="font-display font-bold text-base text-[var(--konva-error)]">
             Privacy Rights &amp; Data Deletion
           </h2>
           <p className="text-xs text-[var(--konva-ink-secondary)] leading-relaxed">
-            Permanently delete your account, local caches, preferences, and profile data on this device. Verified financial and safety audit logs are retained per legal compliance.
+            Permanently delete your account, caches, preferences, and profile data on this device. Verified financial and safety audit logs are retained per legal compliance.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--konva-error-bg)] border border-[var(--konva-error)]/40 text-xs font-semibold text-[var(--konva-error)] cursor-pointer"
+              className="konva-btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--konva-error-bg)] text-xs font-semibold text-[var(--konva-error)] cursor-pointer whitespace-nowrap shrink-0"
             >
               <Trash2 className="w-4 h-4" />
               Request Account &amp; Data Deletion
@@ -231,13 +230,14 @@ export function ProfileScreen({
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 py-5 pb-28 lg:pb-10 flex flex-col gap-5">
-      <div className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] overflow-hidden">
+      <div className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card overflow-hidden">
         <div className="h-36 sm:h-44 relative bg-gradient-to-r from-[#0B1026] via-[#2A0E4D] to-[#050612]">
           <img
             src={user?.coverPhotoUri || '/assets/images/img_konva_hero.jpg'}
             alt="Profile banner"
             className="w-full h-full object-cover opacity-75"
           />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--konva-surface)] via-transparent to-transparent" />
         </div>
         <div className="p-5 flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4 -mt-12 relative z-10">
@@ -248,7 +248,7 @@ export function ProfileScreen({
               goldRing
               isOnline
             />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-nowrap">
               <KonvaSecondaryButton
                 onClick={() =>
                   setState((s) => ({ ...s, profileSubSection: ProfileSubSection.SETTINGS }))
@@ -271,11 +271,13 @@ export function ProfileScreen({
               {user?.isAgeVerified18Plus ? ' · 18+ Verified' : ''}
             </p>
             {user?.bio && (
-              <p className="text-sm text-[var(--konva-ink-secondary)] mt-2">{user.bio}</p>
+              <blockquote className="konva-quote text-sm text-[var(--konva-ink-secondary)] mt-3 leading-relaxed">
+                {user.bio}
+              </blockquote>
             )}
           </div>
 
-          <div className="flex flex-wrap gap-6 pt-3 border-t border-[var(--konva-divider)] text-sm tabular-nums">
+          <div className="flex flex-wrap gap-6 pt-3 text-sm tabular-nums">
             <span>
               <strong className="text-[var(--konva-ink)]">{ownPosts.length}</strong>{' '}
               <span className="text-[var(--konva-ink-muted)]">Posts</span>
@@ -320,7 +322,7 @@ export function ProfileScreen({
 
       {/* Quick Profile Editor */}
       {user && (
-        <section className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex flex-col gap-3">
+        <section className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-5 flex flex-col gap-3">
           <h2 className="font-display font-bold text-base text-[var(--konva-ink)] flex items-center gap-2">
             <User className="w-4 h-4 text-[var(--konva-gold-bright)]" />
             Edit Profile
@@ -362,14 +364,13 @@ export function ProfileScreen({
               You haven&apos;t published any posts yet.
             </p>
           ) : (
-            ownPosts.map((p) => (
-              <div
-                key={p.id}
-                className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-4 text-sm text-[var(--konva-ink-secondary)]"
-              >
-                <p className="font-semibold text-[var(--konva-ink)]">{p.caption || 'Update'}</p>
-                <p className="mt-1">{p.content}</p>
-              </div>
+            ownPosts.map((p, idx) => (
+              <KonvaStaggerItem key={p.id} index={idx}>
+                <KonvaHoverLiftCard className="p-4 text-sm text-[var(--konva-ink-secondary)]">
+                  <p className="font-semibold text-[var(--konva-ink)]">{p.caption || 'Update'}</p>
+                  <p className="mt-1 leading-relaxed">{p.content}</p>
+                </KonvaHoverLiftCard>
+              </KonvaStaggerItem>
             ))
           )}
         </div>
@@ -382,17 +383,18 @@ export function ProfileScreen({
               Bookmark posts from the feed to find them here.
             </p>
           ) : (
-            savedPosts.map((p) => (
-              <div
-                key={p.id}
-                className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-4 text-sm flex items-start gap-3"
-              >
-                <Bookmark className="w-4 h-4 text-[var(--konva-gold-bright)] shrink-0 mt-0.5 fill-current" />
-                <div>
-                  <p className="font-semibold text-[var(--konva-ink)]">{p.authorHandle}</p>
-                  <p className="text-[var(--konva-ink-secondary)] mt-0.5">{p.content}</p>
-                </div>
-              </div>
+            savedPosts.map((p, idx) => (
+              <KonvaStaggerItem key={p.id} index={idx}>
+                <KonvaHoverLiftCard className="p-4 text-sm flex items-start gap-3">
+                  <Bookmark className="w-4 h-4 text-[var(--konva-gold-bright)] shrink-0 mt-0.5 fill-current" />
+                  <div>
+                    <p className="font-semibold text-[var(--konva-ink)]">{p.authorHandle}</p>
+                    <p className="text-[var(--konva-ink-secondary)] mt-0.5 leading-relaxed">
+                      {p.content}
+                    </p>
+                  </div>
+                </KonvaHoverLiftCard>
+              </KonvaStaggerItem>
             ))
           )}
         </div>
@@ -400,16 +402,15 @@ export function ProfileScreen({
 
       {profileTab === 'FAVORITES' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {state.favoriteCreators.map((c) => (
-            <div
-              key={c.creatorUserId}
-              className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-4"
-            >
-              <p className="font-semibold text-sm text-[var(--konva-ink)]">{c.creatorTitle}</p>
-              <p className="text-xs text-[var(--konva-ink-muted)] mt-0.5">
-                {c.creatorHandle} · {c.category}
-              </p>
-            </div>
+          {state.favoriteCreators.map((c, idx) => (
+            <KonvaStaggerItem key={c.creatorUserId} index={idx}>
+              <KonvaHoverLiftCard className="p-4">
+                <p className="font-semibold text-sm text-[var(--konva-ink)]">{c.creatorTitle}</p>
+                <p className="text-xs text-[var(--konva-ink-muted)] mt-0.5">
+                  {c.creatorHandle} · {c.category}
+                </p>
+              </KonvaHoverLiftCard>
+            </KonvaStaggerItem>
           ))}
         </div>
       )}

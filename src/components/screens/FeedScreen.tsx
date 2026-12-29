@@ -32,6 +32,12 @@ import {
   KonvaSegmentedTabs,
   KonvaTextField,
 } from '../ui/KonvaPrimitives';
+import {
+  KonvaEmptyArt,
+  KonvaHoverLiftCard,
+  KonvaStaggerItem,
+  KonvaToggle,
+} from '../ui/KonvaMotion';
 
 type FeedFilter = 'ALL' | 'FOLLOWING' | 'CREATORS' | 'ANONYMOUS';
 
@@ -95,7 +101,7 @@ export function FeedScreen() {
     <div className="w-full max-w-6xl mx-auto px-4 py-5 pb-28 lg:pb-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6">
       <div className="flex flex-col gap-4 min-w-0">
         {!isGuest && (
-          <div className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-4 flex items-center gap-3">
+          <div className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-4 flex items-center gap-3">
             <KonvaAvatar
               name={user?.displayName || 'KONVA'}
               src={user?.avatarUri}
@@ -105,7 +111,7 @@ export function FeedScreen() {
             <button
               type="button"
               onClick={() => setState((s) => ({ ...s, showCreateSheet: true }))}
-              className="flex-1 min-h-[44px] px-4 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-left text-sm text-[var(--konva-ink-muted)] hover:border-[var(--konva-gold)]/60 transition-colors cursor-pointer truncate"
+              className="konva-btn-press flex-1 min-h-[44px] px-4 rounded-xl bg-[var(--konva-elevated)] text-left text-sm text-[var(--konva-ink-muted)] hover:bg-[var(--konva-soft)] hover:text-[var(--konva-ink)] cursor-pointer truncate"
             >
               What are you confessing or sharing?
             </button>
@@ -113,7 +119,7 @@ export function FeedScreen() {
               type="button"
               onClick={() => setState((s) => ({ ...s, showCreateSheet: true }))}
               aria-label="Attach media"
-              className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-[var(--konva-elevated)] border border-[var(--konva-border)] text-[var(--konva-gold-bright)] hover:bg-[var(--konva-soft)] cursor-pointer shrink-0"
+              className="konva-btn-press min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-[var(--konva-elevated)] text-[var(--konva-gold-bright)] hover:bg-[var(--konva-soft)] hover:shadow-[var(--konva-shadow-gold)] cursor-pointer shrink-0"
             >
               <ImagePlus className="w-5 h-5" />
             </button>
@@ -172,23 +178,27 @@ export function FeedScreen() {
 
         {/* Posts */}
         {visiblePosts.length === 0 ? (
-          <div className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-10 text-center">
-            <h3 className="font-display font-bold text-lg text-[var(--konva-ink)]">
-              The feed is quiet
-            </h3>
-            <p className="text-sm text-[var(--konva-ink-muted)] mt-1">
-              Publish a public or anonymous post to start the conversation.
-            </p>
-          </div>
+          <KonvaEmptyArt
+            variant="feed"
+            title="The feed is quiet"
+            description="Publish a public or anonymous post to start the conversation across your circle."
+            action={
+              !isGuest ? (
+                <KonvaPrimaryButton
+                  onClick={() => setState((s) => ({ ...s, showCreateSheet: true }))}
+                >
+                  <Plus className="w-4 h-4" /> Create Post
+                </KonvaPrimaryButton>
+              ) : undefined
+            }
+          />
         ) : (
-          visiblePosts.map((post) => {
+          visiblePosts.map((post, idx) => {
             const isOwn = user?.id === post.authorUserId;
             const isFollowing = state.followingHandles.includes(normalizeHandle(post.authorHandle));
             return (
-              <article
-                key={post.id}
-                className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex flex-col gap-3.5"
-              >
+              <KonvaStaggerItem key={post.id} index={idx}>
+                <KonvaHoverLiftCard as="article" className="p-5 flex flex-col gap-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <KonvaAvatar
@@ -230,10 +240,10 @@ export function FeedScreen() {
                       <button
                         type="button"
                         onClick={() => toggleFollow(post.authorHandle)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                        className={`konva-btn-press px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                           isFollowing
                             ? 'bg-[var(--konva-soft)] text-[var(--konva-ink-secondary)]'
-                            : 'bg-[var(--konva-elevated)] border border-[var(--konva-cyan)]/40 text-[var(--konva-cyan)]'
+                            : 'bg-[var(--konva-elevated)] text-[var(--konva-cyan)] hover:shadow-[var(--konva-shadow-cyan)]'
                         }`}
                       >
                         {isFollowing ? 'Following' : 'Follow'}
@@ -243,12 +253,12 @@ export function FeedScreen() {
                       type="button"
                       onClick={() => setOpenMenuId(openMenuId === post.id ? null : post.id)}
                       aria-label="Post options"
-                      className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[var(--konva-ink-muted)] hover:bg-[var(--konva-soft)] cursor-pointer"
+                      className="konva-btn-press min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[var(--konva-ink-muted)] hover:bg-[var(--konva-soft)] cursor-pointer"
                     >
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
                     {openMenuId === post.id && (
-                      <div className="absolute right-0 top-10 z-20 w-44 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] shadow-xl p-1 flex flex-col">
+                      <div className="animate-konva-modal absolute right-0 top-10 z-20 w-44 rounded-xl konva-glass konva-shadow-modal p-1.5 flex flex-col">
                         {isOwn ? (
                           <button
                             type="button"
@@ -302,11 +312,13 @@ export function FeedScreen() {
                 </p>
 
                 {post.sharedFromExcerpt && (
-                  <div className="rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] p-3.5 text-xs">
-                    <p className="font-semibold text-[var(--konva-cyan)] mb-1">
+                  <div className="rounded-xl bg-[var(--konva-elevated)] p-3.5 text-xs shadow-[inset_2px_0_0_var(--konva-gold-bright)]">
+                    <p className="font-semibold text-[var(--konva-cyan)] mb-1.5">
                       Shared from {post.sharedFromHandle}
                     </p>
-                    <p className="text-[var(--konva-ink-secondary)]">{post.sharedFromExcerpt}</p>
+                    <blockquote className="konva-quote text-[var(--konva-ink-secondary)] leading-relaxed">
+                      {post.sharedFromExcerpt}
+                    </blockquote>
                   </div>
                 )}
 
@@ -326,14 +338,14 @@ export function FeedScreen() {
                   />
                 )}
 
-                <div className="flex items-center justify-between pt-2 border-t border-[var(--konva-divider)]">
-                  <div className="flex items-center gap-1 sm:gap-2">
+                <div className="flex items-center justify-between pt-2">
+                  <div className="flex items-center gap-1 sm:gap-2 flex-nowrap">
                     <button
                       type="button"
                       onClick={() => togglePulsePost(post.id)}
-                      className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                      className={`konva-btn-press inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap shrink-0 ${
                         post.hasPulsed
-                          ? 'text-[#F000D8] bg-[#F000D8]/10'
+                          ? 'text-[#F000D8] bg-[#F000D8]/12 shadow-[0_4px_14px_-6px_rgba(240,0,216,0.5)]'
                           : 'text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)]'
                       }`}
                     >
@@ -346,7 +358,7 @@ export function FeedScreen() {
                         <button
                           type="button"
                           onClick={() => setCommentPostId(post.id)}
-                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-medium text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)] cursor-pointer"
+                          className="konva-btn-press inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg text-xs font-medium text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)] cursor-pointer whitespace-nowrap shrink-0"
                         >
                           <MessageCircle className="w-4 h-4" />
                           <span className="tabular-nums">{post.comments.length}</span>
@@ -355,7 +367,7 @@ export function FeedScreen() {
                           type="button"
                           onClick={() => setShareTarget(post)}
                           aria-label="Share post"
-                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-medium text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)] cursor-pointer"
+                          className="konva-btn-press inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg text-xs font-medium text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)] cursor-pointer whitespace-nowrap shrink-0"
                         >
                           <Repeat2 className="w-4 h-4" />
                         </button>
@@ -368,7 +380,7 @@ export function FeedScreen() {
                       type="button"
                       onClick={() => toggleSavePost(post.id)}
                       aria-label={post.isSavedByCurrentUser ? 'Remove bookmark' : 'Save post'}
-                      className={`min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center cursor-pointer transition-colors ${
+                      className={`konva-btn-press min-w-[38px] min-h-[38px] rounded-lg flex items-center justify-center cursor-pointer ${
                         post.isSavedByCurrentUser
                           ? 'text-[var(--konva-gold-bright)]'
                           : 'text-[var(--konva-ink-secondary)] hover:bg-[var(--konva-soft)]'
@@ -380,7 +392,8 @@ export function FeedScreen() {
                     </button>
                   )}
                 </div>
-              </article>
+                </KonvaHoverLiftCard>
+              </KonvaStaggerItem>
             );
           })
         )}
@@ -388,7 +401,7 @@ export function FeedScreen() {
 
       {/* Supporting Desktop Column */}
       <aside className="hidden lg:flex flex-col gap-5 sticky top-20 self-start">
-        <div className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex flex-col gap-3">
+        <div className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h3 className="font-display font-bold text-sm text-[var(--konva-ink)]">
               Live Now on Plug
@@ -396,7 +409,7 @@ export function FeedScreen() {
             <button
               type="button"
               onClick={() => selectTab(DashboardTab.LIVE)}
-              className="text-xs font-medium text-[var(--konva-cyan)] hover:underline cursor-pointer"
+              className="konva-btn-press text-xs font-medium text-[var(--konva-cyan)] hover:underline cursor-pointer"
             >
               View all
             </button>
@@ -415,7 +428,7 @@ export function FeedScreen() {
                     selectedTab: DashboardTab.LIVE,
                   }))
                 }
-                className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--konva-elevated)] border border-[var(--konva-border)] hover:border-[var(--konva-gold)]/60 text-left cursor-pointer"
+                className="konva-hover-lift konva-btn-press flex items-center gap-3 p-2.5 rounded-xl bg-[var(--konva-elevated)] text-left cursor-pointer"
               >
                 <KonvaAvatar name={b.creatorDisplayName} src={b.creatorAvatarUri} size={40} goldRing />
                 <div className="min-w-0 flex-1">
@@ -431,7 +444,7 @@ export function FeedScreen() {
             ))}
         </div>
 
-        <div className="rounded-2xl bg-[var(--konva-surface)] border border-[var(--konva-border)] p-5 flex flex-col gap-3">
+        <div className="rounded-2xl bg-[var(--konva-surface)] konva-shadow-card p-5 flex flex-col gap-3">
           <h3 className="font-display font-bold text-sm text-[var(--konva-ink)]">
             Suggested Creators
           </h3>
@@ -505,14 +518,11 @@ export function FeedScreen() {
               ))
             )}
           </div>
-          <label className="flex items-center gap-2 text-xs text-[var(--konva-ink-secondary)] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={commentAnon}
-              onChange={(e) => setCommentAnon(e.target.checked)}
-            />
-            Reply anonymously
-          </label>
+          <KonvaToggle
+            checked={commentAnon}
+            onChange={setCommentAnon}
+            label="Reply anonymously"
+          />
           <div className="flex items-center gap-2">
             <KonvaTextField
               value={draftComment}
@@ -670,8 +680,13 @@ export function FeedScreen() {
 
       {/* Story Viewer */}
       {viewingStory && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-          <div className="relative w-full max-w-sm aspect-[9/16] max-h-[88vh] rounded-3xl overflow-hidden bg-[#050612] border border-white/15 flex flex-col">
+        <div
+          className="fixed inset-0 z-50 bg-[#050612]/88 backdrop-blur-md flex items-center justify-center p-4 animate-konva-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setViewingStory(null);
+          }}
+        >
+          <div className="relative w-full max-w-sm aspect-[9/16] max-h-[88vh] rounded-3xl overflow-hidden bg-[#050612] konva-shadow-modal flex flex-col animate-konva-modal">
             <img
               src={viewingStory.mediaUri || '/assets/images/img_konva_hero.jpg'}
               alt={viewingStory.caption}

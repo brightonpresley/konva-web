@@ -12,6 +12,19 @@ KONVA by Prestech Innovation is a dark-first futuristic social networking, 12-ho
 - **18+ Plug Creator Studio & Live Rooms**: Age-assurance verification gate, dual-mode Viewer/Creator interface, creator drops with access tiers, K30/month manual-renewal subscriptions, live rooms with chat/reactions, scheduled broadcasts, ZMW/ngwee 10% platform / 90% creator commission tracking, and K20 ZMW prototype Support Live test transactions.
 - **Profile, Settings & Compliance**: Profile editing, saved posts, favorite creators, friend requests, Dark/Light mode switch, storage consent, legal/compliance dialogs, marketing unsubscribe, and account data deletion receipt.
 
+## Backend (Supabase Only)
+
+KONVA uses **Supabase exclusively** for Authentication, PostgreSQL (with Row Level Security), Storage, and Realtime sync — with zero Firebase or `localStorage` database dependencies.
+
+### Setup
+
+1. Create a project in [Supabase](https://supabase.com/dashboard).
+2. Open **SQL Editor** and execute `supabase/schema.sql` to create all tables, triggers, RLS policies, Realtime publications, and the 6 storage buckets (`community-media`, `plug-media`, `stories-media`, `chat-attachments`, `voice-notes`, `profile-assets`).
+3. Set these client environment variables (never put `SUPABASE_SERVICE_ROLE_KEY` in client env vars):
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+4. (Optional) Enable Google OAuth under **Authentication → Providers → Google** and add your app origin to **Redirect URLs**.
+
 ## Development
 
 ```bash
@@ -20,4 +33,3 @@ npm run dev
 npm run build
 ```
 
-All data currently persists locally in browser `localStorage` for immediate standalone web operation.

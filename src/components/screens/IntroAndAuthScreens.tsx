@@ -23,8 +23,13 @@ import {
   evaluatePasswordStrength,
   isValidE164PhoneNumber,
   isValidEmailAddress,
-  nextId,
 } from '../../lib/domain';
+import {
+  sendSupabasePasswordReset,
+  signInWithSupabaseGoogle,
+  signInWithSupabasePassword,
+  signUpWithSupabase,
+} from '../../lib/supabaseData';
 import { KonvaLegalDocType } from '../../lib/legal';
 import { useKonvaStore } from '../../state/KonvaStore';
 import {
@@ -33,6 +38,19 @@ import {
   KonvaSecondaryButton,
   KonvaTextField,
 } from '../ui/KonvaPrimitives';
+
+function SupabaseSetupNotice() {
+  return (
+    <div className="rounded-xl bg-[#2F230A]/85 p-3.5 text-left text-[11px] text-[#F6D87E] leading-relaxed shadow-[0_8px_24px_-12px_rgba(255,184,0,0.28)]">
+      <p className="font-semibold text-white mb-1">Supabase connection required</p>
+      <p>
+        Set <code className="konva-code text-[#00CFFF] font-semibold">VITE_SUPABASE_URL</code> and{' '}
+        <code className="konva-code text-[#00CFFF] font-semibold">VITE_SUPABASE_ANON_KEY</code>, then run{' '}
+        <code className="konva-code text-[#00CFFF] font-semibold">supabase/schema.sql</code> in your Supabase SQL Editor.
+      </p>
+    </div>
+  );
+}
 
 export function PrestechOpeningView() {
   const { navigateScreen } = useKonvaStore();
@@ -187,7 +205,7 @@ function AuthBackdropShell({ children }: { children: React.ReactNode }) {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#050612] via-[#050612]/65 to-[#050612]/35 lg:bg-gradient-to-r lg:from-[#050612]/25 lg:via-[#050612]/65 lg:to-[#050612]" />
       <div className="relative z-10 min-h-screen max-w-6xl mx-auto px-5 py-6 flex flex-col justify-between lg:px-10 lg:py-8">
-        <div className="flex items-center gap-2.5 self-start px-3 py-1.5 rounded-full bg-[#050612]/55 backdrop-blur-md border border-white/10">
+        <div className="flex items-center gap-2.5 self-start px-3 py-1.5 rounded-full bg-[#050612]/60 backdrop-blur-md shadow-[0_8px_24px_-12px_rgba(133,0,255,0.45)]">
           <KonvaLogoMark size={34} />
           <span className="font-display font-bold text-lg text-white">KONVA</span>
         </div>
@@ -245,40 +263,42 @@ export function KonvaOnboardingView() {
 
   return (
     <AuthBackdropShell>
-      <div className="w-full max-w-md rounded-2xl bg-[#0B1026]/88 backdrop-blur-xl border border-white/15 p-6 text-white animate-konva-fade-up">
+      <div className="w-full max-w-md rounded-2xl bg-[#0B1026]/86 backdrop-blur-xl konva-shadow-modal p-6 text-white animate-konva-modal">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-medium text-[#00CFFF] tabular-nums">
+          <span className="konva-code text-xs font-medium text-[#00CFFF]">
             Step {step + 1} of {ONBOARDING_SLIDES.length}
           </span>
           <button
             type="button"
             onClick={finish}
-            className="text-xs font-semibold text-[#00CFFF] hover:underline cursor-pointer min-h-[36px] px-2"
+            className="konva-btn-press text-xs font-semibold text-[#00CFFF] hover:underline cursor-pointer min-h-[36px] px-2 rounded-lg"
           >
             Skip
           </button>
         </div>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center border"
-            style={{
-              backgroundColor: `${slide.accent}24`,
-              borderColor: `${slide.accent}80`,
-              color: slide.accent,
-            }}
-          >
-            <Icon className="w-6 h-6" />
+        <div key={step} className="animate-konva-page">
+          <div className="flex items-center gap-3 mb-4">
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center"
+              style={{
+                backgroundColor: `${slide.accent}22`,
+                boxShadow: `0 8px 22px -8px ${slide.accent}88`,
+                color: slide.accent,
+              }}
+            >
+              <Icon className="w-6 h-6" />
+            </div>
+            <span className="text-xs font-semibold tracking-wider" style={{ color: slide.accent }}>
+              {slide.badge}
+            </span>
           </div>
-          <span className="text-xs font-semibold tracking-wider" style={{ color: slide.accent }}>
-            {slide.badge}
-          </span>
-        </div>
 
-        <h2 className="font-display font-bold text-2xl text-white text-balance">
-          {slide.title}
-        </h2>
-        <p className="text-sm text-[#B5BACB] leading-relaxed mt-2">{slide.desc}</p>
+          <h2 className="font-display font-bold text-2xl text-white text-balance">
+            {slide.title}
+          </h2>
+          <p className="text-sm text-[#BCC2D6] leading-relaxed mt-2">{slide.desc}</p>
+        </div>
 
         <div className="flex items-center justify-center gap-2 my-6">
           {ONBOARDING_SLIDES.map((_, i) => (
@@ -321,40 +341,37 @@ export function KonvaLandingView({
   onOpenLegal: (doc: KonvaLegalDocType) => void;
   onOpenGuestDialog: () => void;
 }) {
-  const { navigateScreen, signInDemoOrResolved, state, updateSettings } = useKonvaStore();
+  const { navigateScreen, state, updateSettings, supabaseReady, showToast } = useKonvaStore();
+  const [oauthBusy, setOauthBusy] = useState(false);
 
-  const handleQuickDemoGoogle = () => {
-    signInDemoOrResolved({
-      id: 'u_google_member',
-      displayName: 'Jordan Mwansa',
-      username: '@jordan.m',
-      emailOrPhone: 'jordan@konva.app',
-      countryIso: 'ZM',
-      countryDialCode: '+260',
-      bio: 'Connected with KONVA web.',
-      location: 'Lusaka, Zambia',
-      websiteUrl: '',
-      avatarUri: '/assets/images/discover_social_gold_1796128699844.jpg',
-      profileMode: ProfileVisibilityMode.OPEN,
-      profileThemeId: 'KONVA_NEON',
-      subscriberPriceZmw: 30,
-      isOnline: true,
-      isAgeVerified18Plus: false,
-      isSuspendedOrBanned: false,
-      authMethod: 'Google',
-      dobFormatted: '12/04/98',
-      isCreatorAccount: false,
-    });
+  const handleGoogleSignIn = async () => {
+    if (!supabaseReady) {
+      showToast('Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY first.');
+      return;
+    }
+    try {
+      setOauthBusy(true);
+      await signInWithSupabaseGoogle();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Google sign-in failed.');
+      setOauthBusy(false);
+    }
   };
 
   return (
     <AuthBackdropShell>
       <div className="w-full max-w-md flex flex-col gap-4">
-        <div className="rounded-2xl bg-[#0B1026]/88 backdrop-blur-xl border border-white/15 p-6 text-white text-center animate-konva-fade-up">
+        <div className="rounded-2xl bg-[#0B1026]/86 backdrop-blur-xl konva-shadow-modal p-6 text-white text-center animate-konva-modal">
           <h1 className="font-display font-bold text-2xl text-white">Welcome to KONVA</h1>
-          <p className="text-sm text-[#B5BACB] mt-1.5 mb-5">
+          <p className="text-sm text-[#BCC2D6] mt-1.5 mb-4">
             Log in or sign up to connect with your circle.
           </p>
+
+          {!supabaseReady && (
+            <div className="mb-4">
+              <SupabaseSetupNotice />
+            </div>
+          )}
 
           <div className="flex flex-col gap-2.5">
             <KonvaPrimaryButton
@@ -377,14 +394,14 @@ export function KonvaLandingView({
               <div className="flex-1 h-px bg-white/15" />
             </div>
 
-            <KonvaSecondaryButton className="w-full" onClick={handleQuickDemoGoogle}>
+            <KonvaSecondaryButton className="w-full" disabled={oauthBusy} onClick={handleGoogleSignIn}>
               <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
               </svg>
-              Continue with Google
+              {oauthBusy ? 'Redirecting…' : 'Continue with Google'}
             </KonvaSecondaryButton>
 
             <KonvaSecondaryButton accentCyan className="w-full" onClick={onOpenGuestDialog}>
@@ -418,7 +435,7 @@ export function KonvaLandingView({
           <div className="rounded-xl bg-[#0B1026]/92 border border-white/15 p-4 text-xs text-[#B5BACB]">
             <p className="font-semibold text-white mb-1">Storage &amp; Telemetry Preferences</p>
             <p className="leading-relaxed mb-3">
-              KONVA uses essential local storage to keep your session active. Optional diagnostics stay off unless you opt in.
+              KONVA uses essential Supabase session storage to keep you signed in securely. Optional diagnostics stay off unless you opt in.
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -456,20 +473,25 @@ export function KonvaLandingView({
 }
 
 export function KonvaLoginView() {
-  const { navigateScreen, signInDemoOrResolved, state, showToast } = useKonvaStore();
+  const { navigateScreen, supabaseReady, showToast } = useKonvaStore();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<'LOGIN' | 'RECOVERY'>('LOGIN');
   const [recoverySent, setRecoverySent] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const analysis = analyzeLoginIdentifier(identifier);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!supabaseReady) {
+      setError('Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to sign in.');
+      return;
+    }
     if (!analysis.isValid) {
-      setError('Enter a valid username, email address, or international phone number.');
+      setError('Enter your registered Supabase email address.');
       return;
     }
     if (password.length < 6) {
@@ -477,83 +499,77 @@ export function KonvaLoginView() {
       return;
     }
     setError(null);
-    const existing = state.registeredUsers.find(
-      (u) =>
-        u.emailOrPhone.toLowerCase() === analysis.normalizedValue.toLowerCase() ||
-        u.username.toLowerCase() === analysis.normalizedValue.toLowerCase(),
-    );
-    signInDemoOrResolved(
-      existing ?? {
-        id: nextId('u'),
-        displayName:
-          analysis.type === DetectedLoginIdentifierType.USERNAME
-            ? analysis.normalizedValue.replace('@', '')
-            : identifier.split('@')[0] || 'KONVA Member',
-        username:
-          analysis.type === DetectedLoginIdentifierType.USERNAME
-            ? analysis.normalizedValue
-            : `@${(identifier.split('@')[0] || 'member').replace(/[^a-zA-Z0-9_.]/g, '')}`,
-        emailOrPhone: analysis.normalizedValue,
-        countryIso: 'ZM',
-        countryDialCode: '+260',
-        bio: '',
-        location: '',
-        websiteUrl: '',
-        profileMode: ProfileVisibilityMode.OPEN,
-        profileThemeId: 'KONVA_NEON',
-        subscriberPriceZmw: 30,
-        isOnline: true,
-        isAgeVerified18Plus: false,
-        isSuspendedOrBanned: false,
-        authMethod: 'Password',
-        dobFormatted: '',
-        isCreatorAccount: false,
-      },
-    );
+    setBusy(true);
+    try {
+      await signInWithSupabasePassword({ identifier: analysis.normalizedValue, password });
+      showToast('Signed in with Supabase.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRecovery = async () => {
+    if (!supabaseReady) {
+      showToast('Configure Supabase environment variables first.');
+      return;
+    }
+    if (!isValidEmailAddress(identifier)) {
+      showToast('Enter a valid email address for Supabase password reset.');
+      return;
+    }
+    try {
+      setBusy(true);
+      await sendSupabasePasswordReset(identifier);
+      setRecoverySent(true);
+      showToast(`Password reset email sent to ${identifier.trim()}.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not send reset email.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <AuthBackdropShell>
-      <div className="w-full max-w-md rounded-2xl bg-[#0B1026]/90 backdrop-blur-xl border border-white/15 p-6 text-white animate-konva-fade-up">
+      <div className="w-full max-w-md rounded-2xl bg-[#0B1026]/88 backdrop-blur-xl konva-shadow-modal p-6 text-white animate-konva-modal">
         <button
           type="button"
           onClick={() => (mode === 'RECOVERY' ? setMode('LOGIN') : navigateScreen(AppScreen.LANDING))}
-          className="inline-flex items-center gap-1.5 text-xs text-[#B5BACB] hover:text-white mb-4 cursor-pointer"
+          className="konva-btn-press inline-flex items-center gap-1.5 text-xs text-[#BCC2D6] hover:text-white mb-4 cursor-pointer rounded-lg py-1"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
         </button>
 
+        {!supabaseReady && (
+          <div className="mb-4">
+            <SupabaseSetupNotice />
+          </div>
+        )}
+
         {mode === 'RECOVERY' ? (
           <div className="flex flex-col gap-4">
             <h2 className="font-display font-bold text-2xl">Reset Password</h2>
             <p className="text-sm text-[#B5BACB]">
-              Recover your KONVA account with your verified email, @handle, or phone number.
+              Recover your KONVA account via Supabase Auth password reset email.
             </p>
             <KonvaTextField
-              label="Account identifier"
+              label="Email address"
+              type="email"
               value={identifier}
               onChange={setIdentifier}
-              placeholder="you@konva.app or +260..."
+              placeholder="you@konva.app"
             />
             {recoverySent ? (
               <div className="p-3.5 rounded-xl bg-[#082E2B] border border-[#00E5A3]/40 text-xs text-[#00E5A3] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                Verification code dispatched for {identifier || 'your account'}.
+                Reset link sent to {identifier}. Check your inbox.
               </div>
             ) : null}
-            <KonvaPrimaryButton
-              className="w-full"
-              onClick={() => {
-                if (!analysis.isValid) {
-                  showToast('Enter a valid email, @handle, or phone number.');
-                  return;
-                }
-                setRecoverySent(true);
-                showToast(`Reset code sent to ${analysis.normalizedValue}.`);
-              }}
-            >
-              Send Verification Code
+            <KonvaPrimaryButton className="w-full" disabled={busy} onClick={handleRecovery}>
+              {busy ? 'Sending…' : 'Send Reset Email'}
             </KonvaPrimaryButton>
           </div>
         ) : (
@@ -639,7 +655,7 @@ export function KonvaLoginView() {
 }
 
 export function KonvaRegistrationView() {
-  const { navigateScreen, signInDemoOrResolved } = useKonvaStore();
+  const { navigateScreen, supabaseReady, showToast } = useKonvaStore();
   const [step, setStep] = useState<RegistrationStep>(RegistrationStep.DETAILS);
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
@@ -651,8 +667,7 @@ export function KonvaRegistrationView() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [guardianAccepted, setGuardianAccepted] = useState(false);
-  const [otp, setOtp] = useState('');
-  const [emailConfirmed, setEmailConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const strength = evaluatePasswordStrength(password);
@@ -660,8 +675,11 @@ export function KonvaRegistrationView() {
   const age = y && m && d ? computeExactAgeYears(y, m, d) : null;
   const requiresGuardian = age !== null && age >= 13 && age < 18;
 
-  const handleStep1 = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!supabaseReady) {
+      return setError('Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to create an account.');
+    }
     if (!displayName.trim()) return setError('Please enter your full name.');
     if (username.replace(/^@/, '').trim().length < 3)
       return setError('Username must be at least 3 valid characters.');
@@ -675,46 +693,36 @@ export function KonvaRegistrationView() {
     if (!strength.isValid) return setError(strength.errorMessage);
     if (password !== confirmPassword) return setError('Passwords do not match.');
     if (!termsAccepted) return setError('Please accept the Terms & Conditions to continue.');
-    setError(null);
-    setStep(RegistrationStep.VERIFICATION);
-  };
 
-  const handleFinish = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (otp.replace(/\D/g, '').length !== 6) {
-      return setError('Enter all 6 digits of your verification code.');
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await signUpWithSupabase({
+        email,
+        password,
+        displayName,
+        username,
+        phoneE164: e164,
+        countryIso: KONVA_COUNTRIES.find((c) => c.dialCode === dialCode)?.isoCode ?? 'ZM',
+        countryDialCode: dialCode,
+        dobFormatted: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${String(y).slice(-2)}`,
+        isAgeVerified18Plus: (age ?? 0) >= 18,
+      });
+      if (result.session) {
+        showToast('Account created and signed in via Supabase.');
+      } else {
+        setStep(RegistrationStep.VERIFICATION);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to register with Supabase.');
+    } finally {
+      setBusy(false);
     }
-    if (!emailConfirmed) {
-      return setError('Confirm your email verification to finish setup.');
-    }
-    const cleanHandle = username.trim().startsWith('@')
-      ? username.trim()
-      : `@${username.trim()}`;
-    signInDemoOrResolved({
-      id: nextId('u'),
-      displayName: displayName.trim(),
-      username: cleanHandle,
-      emailOrPhone: email.trim().toLowerCase(),
-      countryIso: KONVA_COUNTRIES.find((c) => c.dialCode === dialCode)?.isoCode ?? 'ZM',
-      countryDialCode: dialCode,
-      bio: '',
-      location: '',
-      websiteUrl: '',
-      profileMode: ProfileVisibilityMode.OPEN,
-      profileThemeId: 'KONVA_NEON',
-      subscriberPriceZmw: 30,
-      isOnline: true,
-      isAgeVerified18Plus: (age ?? 0) >= 18,
-      isSuspendedOrBanned: false,
-      authMethod: 'Password',
-      dobFormatted: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${String(y).slice(-2)}`,
-      isCreatorAccount: false,
-    });
   };
 
   return (
     <AuthBackdropShell>
-      <div className="w-full max-w-md max-h-[84vh] overflow-y-auto rounded-2xl bg-[#0B1026]/92 backdrop-blur-xl border border-white/15 p-6 text-white animate-konva-fade-up">
+      <div className="w-full max-w-md max-h-[84vh] overflow-y-auto no-scrollbar rounded-2xl bg-[#0B1026]/90 backdrop-blur-xl konva-shadow-modal p-6 text-white animate-konva-modal">
         <button
           type="button"
           onClick={() =>
@@ -722,18 +730,24 @@ export function KonvaRegistrationView() {
               ? setStep(RegistrationStep.DETAILS)
               : navigateScreen(AppScreen.LANDING)
           }
-          className="inline-flex items-center gap-1.5 text-xs text-[#B5BACB] hover:text-white mb-4 cursor-pointer"
+          className="konva-btn-press inline-flex items-center gap-1.5 text-xs text-[#BCC2D6] hover:text-white mb-4 cursor-pointer rounded-lg py-1"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
         </button>
 
+        {!supabaseReady && (
+          <div className="mb-4">
+            <SupabaseSetupNotice />
+          </div>
+        )}
+
         {step === RegistrationStep.DETAILS ? (
-          <form onSubmit={handleStep1} className="flex flex-col gap-3">
+          <form onSubmit={handleRegister} className="flex flex-col gap-3">
             <div>
               <h2 className="font-display font-bold text-2xl">Join Konva</h2>
               <p className="text-xs text-[#B5BACB] mt-1">
-                Create your account to connect, share, and go live.
+                Create your account with Supabase Auth.
               </p>
             </div>
 
@@ -848,37 +862,23 @@ export function KonvaRegistrationView() {
 
             {error && <p className="text-xs text-[#FF3B6B] font-medium">{error}</p>}
 
-            <KonvaPrimaryButton type="submit" className="w-full mt-1">
-              Next
+            <KonvaPrimaryButton type="submit" disabled={busy} className="w-full mt-1">
+              {busy ? 'Creating Account…' : 'Create Account'}
             </KonvaPrimaryButton>
           </form>
         ) : (
-          <form onSubmit={handleFinish} className="flex flex-col gap-4">
-            <h2 className="font-display font-bold text-2xl">Verify your account</h2>
-            <p className="text-xs text-[#B5BACB]">
-              Enter any 6-digit SMS code sent to {dialCode}
-              {phone.replace(/\D/g, '')} and confirm your email below.
+          <div className="flex flex-col gap-4">
+            <div className="w-12 h-12 rounded-xl bg-[#082E2B] border border-[#00E5A3]/40 flex items-center justify-center text-[#00E5A3]">
+              <CheckCircle2 className="w-6 h-6" />
+            </div>
+            <h2 className="font-display font-bold text-2xl">Check your email</h2>
+            <p className="text-sm text-[#B5BACB] leading-relaxed">
+              Supabase sent a confirmation link to <strong className="text-white">{email}</strong>. Verify your email, then return here to sign in.
             </p>
-            <KonvaTextField
-              label="6-digit SMS OTP"
-              value={otp}
-              onChange={setOtp}
-              placeholder="123456"
-            />
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#171B2A] border border-[#2C324B] text-xs text-[#B5BACB] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={emailConfirmed}
-                onChange={(e) => setEmailConfirmed(e.target.checked)}
-                className="mt-0.5"
-              />
-              <span>I have confirmed my email verification ({email}).</span>
-            </label>
-            {error && <p className="text-xs text-[#FF3B6B] font-medium">{error}</p>}
-            <KonvaPrimaryButton type="submit" className="w-full">
-              Verify &amp; Create Account
+            <KonvaPrimaryButton className="w-full" onClick={() => navigateScreen(AppScreen.LOGIN)}>
+              Go to Log In
             </KonvaPrimaryButton>
-          </form>
+          </div>
         )}
       </div>
     </AuthBackdropShell>
